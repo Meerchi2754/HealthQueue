@@ -1,84 +1,28 @@
-import prisma from "@/lib/prisma";
+import { markCashPaid } from "@/services/clinic/payments";
+import { bookingErrorResponse } from "@/utils/bookingError";
+import { getClinicUser } from "@/utils/getClinicUser";
 import { NextRequest, NextResponse } from "next/server";
-import { verifyCookie } from "@/utils/verifyCookie";
+import { z } from "zod";
 
-/**
- * API endpoint for clinic to mark cash appointments as paid
- * Only accessible by CLINIC role users
- */
+const paidSchema = z.object({ id: z.number().int().positive() });
+
 export async function POST(req: NextRequest) {
+  if (!(await getClinicUser())) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  const parsed = paidSchema.safeParse(await req.json().catch(() => null));
+  if (!parsed.success) {
+    return NextResponse.json({ error: "Invalid request" }, { status: 400 });
+  }
+
   try {
-    // Verify user is clinic staff
-    const user = await verifyCookie();
-    if (!user || user.role !== "CLINIC") {
-      return NextResponse.json(
-        { error: "Unauthorized. Only clinic staff can mark appointments as paid." },
-        { status: 401 }
-      );
-    }
-
-    const { appointmentId }: { appointmentId: number } = await req.json();
-
-    if (!appointmentId) {
-      return NextResponse.json(
-        { error: "Appointment ID is required" },
-        { status: 400 }
-      );
-    }
-
-    // Fetch the appointment
-    const appointment = await prisma.appointment.findUnique({
-      where: { id: appointmentId },
-    });
-
-    if (!appointment) {
-      return NextResponse.json(
-        { error: "Appointment not found" },
-        { status: 404 }
-      );
-    }
-
-    // Verify it's a cash payment
-    if (appointment.paymentMethod !== "cash") {
-      return NextResponse.json(
-        { error: "This appointment is not a cash payment" },
-        { status: 400 }
-      );
-    }
-
-    // Check if already paid
-    if (appointment.paymentStatus === "PAID") {
-      return NextResponse.json(
-        { message: "Appointment is already marked as paid" },
-        { status: 200 }
-      );
-    }
-
-    // Update appointment payment status to PAID
-    const updatedAppointment = await prisma.appointment.update({
-      where: { id: appointmentId },
-      data: {
-        paymentStatus: "PAID",
-      },
-    });
-
-    return NextResponse.json(
-      {
-        success: true,
-        message: "Cash payment confirmed successfully",
-        appointment: {
-          id: updatedAppointment.id,
-          paymentStatus: updatedAppointment.paymentStatus,
-          status: updatedAppointment.status,
-        },
-      },
-      { status: 200 }
-    );
+    await markCashPaid(parsed.data.id);
+    return NextResponse.json({ success: true }, { status: 200 });
   } catch (error) {
-    console.error("Error marking cash appointment as paid:", error);
-    return NextResponse.json(
-      { error: "Failed to mark appointment as paid", details: error },
-      { status: 500 }
+    return bookingErrorResponse(
+      error,
+      "Could not record the payment. Please try again.",
     );
   }
 }

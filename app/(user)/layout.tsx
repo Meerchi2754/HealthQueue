@@ -1,17 +1,16 @@
 import { Navbar } from "@/component/navbar";
-export default function UserLayout({
+import { getSessionUser } from "@/utils/getUserWithRole";
+
+export default async function UserLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const user = await getSessionUser();
   return (
     <>
-      <div className="flex flex-col">
-        <div className="border-r">
-          <Navbar />
-        </div>
-        <div>{children}</div>
-      </div>
+      <Navbar initialRole={user?.role ?? null} />
+      {children}
     </>
   );
 }

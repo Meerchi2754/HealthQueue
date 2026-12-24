@@ -2,6 +2,7 @@ import {
   Gender,
   PaymentMethod,
   AppointmentStatus,
+  CancelledBy,
   PaymentStatus,
 } from "@/prisma/generated/prisma/enums";
 export interface JwtPayload {
@@ -28,10 +29,9 @@ export type Props = {
   slot: string;
   appDate: string;
   doctorName: string;
-  speciality: string;
-  fees: number;
+  speciality: string | null;
+  fees: number | null;
   username?: string | null;
-  userId?: number;
 };
 
 export type Appointment = {
@@ -65,21 +65,38 @@ export type ClinicAppointment = {
   status: AppointmentStatus;
   createdAt: string;
   paymentStatus: PaymentStatus;
+  /** In paise */
+  cashAmount: number | null;
+  cancelledBy: CancelledBy | null;
+  refundedAt: string | null;
+  patient: {
+    phonenumber: string | null;
+  };
+  payment: {
+    /** In paise */
+    amount: number;
+    /** Read it with readPaymentIds */
+    razorpayPaymentId: string | null;
+  } | null;
   doctor: {
     name: string;
   };
 };
 
 export type Doctor = {
+  id: number;
   name: string;
   email: string;
   phonenumber: string | null;
   doctorDetails: {
     doctorId: number;
-    speciality: string;
+    speciality: string | null;
     degree: string[];
-    startTime: number;
-    endTime: number;
-    isAvailable: boolean;
-  };
+    fees: number | null;
+    startTime: number | null;
+    endTime: number | null;
+    isAvailable: boolean | null;
+    workingDays: number[];
+    daysOff: string[];
+  } | null;
 };

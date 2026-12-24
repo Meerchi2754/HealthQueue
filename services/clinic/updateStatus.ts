@@ -1,17 +1,42 @@
 import prisma from "@/lib/prisma";
 import { AppointmentStatus } from "@/prisma/generated/prisma/enums";
+import { BookingError } from "@/utils/bookingError";
 
+/** Changes the status for the clinic, and records it when the clinic cancels. */
 export async function updateStatus(id: number, status: AppointmentStatus) {
-  const response = await prisma.appointment.update({
-    where: {
-      id: id,
-    },
-    data: {
-      status: status,
-    },
-    select: {
-      id: true,
-    },
+  const { count } =
+    status === "REJECTED"
+      ? await prisma.appointment.updateMany({
+          where: { id, status: { not: "REJECTED" } },
+          data: { status, cancelledBy: "CLINIC" },
+        })
+      : await prisma.appointment.updateMany({
+          where: {
+            id,
+            refundedAt: null,
+            // Confirming an unpaid online booking would hold the slot for free
+            OR: [
+              { paymentMethod: { not: "online" } },
+              { paymentStatus: "PAID" },
+            ],
+          },
+          data: { status, cancelledBy: null },
+        });
+  if (count > 0) return;
+
+  const appointment = await prisma.appointment.findUnique({
+    where: { id },
+    select: { refundedAt: true },
   });
-  return response;
+  if (!appointment) {
+    throw new BookingError("Appointment not found.", 404);
+  }
+  // Already cancelled, for example by the patient a moment ago
+  if (status === "REJECTED") return;
+  throw new BookingError(
+    appointment.refundedAt
+      ? "This appointment was refunded. Please make a new booking instead."
+      : "This online booking has not been paid yet.",
+    409,
+  );
 }

@@ -1,6 +1,7 @@
 generator client {
   provider = "prisma-client"
   output   = "../prisma/generated/prisma"
+  previewFeatures = ["partialIndexes"]
 }
 
 datasource db {
@@ -32,6 +33,10 @@ model DoctorDetails {
   startTime   Int?
   endTime     Int?
   isAvailable Boolean?
+  /// Days of the week with bookings. 0 is Sunday
+  workingDays Int[]    @default([0, 1, 2, 3, 4, 5, 6])
+  /// Single dates without bookings, as YYYY-MM-DD
+  daysOff     String[] @default([])
   user        Users    @relation(fields: [doctorId], references: [id])
 }
 
@@ -52,6 +57,13 @@ model Appointment {
   usersId       Int?
   payment       Payment?
   paymentStatus PaymentStatus     @default(CREATED)
+  /// Fee for a cash booking, in paise like Payment.amount
+  cashAmount    Int?
+  /// Empty when an unpaid online booking ran out of time
+  cancelledBy   CancelledBy?
+  refundedAt    DateTime?
+
+  @@unique([doctorId, date, slotTime], map: "Appointment_active_slot_key", where: raw("status <> 'REJECTED'"))
 }
 
 model Payment {
@@ -67,6 +79,16 @@ model Payment {
   createdAt         DateTime      @default(now())
 }
 
+model LoginAttempt {
+  id        Int      @id @default(autoincrement())
+  email     String
+  ip        String
+  createdAt DateTime @default(now())
+
+  @@index([email, createdAt])
+  @@index([ip, createdAt])
+}
+
 enum Role {
   PATIENT
   ADMIN
@@ -78,6 +100,11 @@ enum AppointmentStatus {
   REJECTED
   CONFIRMED
   PENDING
+}
+
+enum CancelledBy {
+  PATIENT
+  CLINIC
 }
 
 enum Gender {

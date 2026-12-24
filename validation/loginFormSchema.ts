@@ -1,7 +1,8 @@
+import { emailField } from "@/validation/emailField";
 import { z } from "zod";
 
 export const loginSchema = z.object({
-  email: z.email({ message: "Please enter Email" }).trim(),
+  email: emailField("Enter a valid email."),
   password: z
     .string({ message: "String Required." })
     .min(8, { message: "Minimum 8 length." })

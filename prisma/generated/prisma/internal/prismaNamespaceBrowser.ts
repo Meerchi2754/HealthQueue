@@ -54,7 +54,8 @@ export const ModelName = {
   Users: 'Users',
   DoctorDetails: 'DoctorDetails',
   Appointment: 'Appointment',
-  Payment: 'Payment'
+  Payment: 'Payment',
+  LoginAttempt: 'LoginAttempt'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -95,7 +96,9 @@ export const DoctorDetailsScalarFieldEnum = {
   timeSlot: 'timeSlot',
   startTime: 'startTime',
   endTime: 'endTime',
-  isAvailable: 'isAvailable'
+  isAvailable: 'isAvailable',
+  workingDays: 'workingDays',
+  daysOff: 'daysOff'
 } as const
 
 export type DoctorDetailsScalarFieldEnum = (typeof DoctorDetailsScalarFieldEnum)[keyof typeof DoctorDetailsScalarFieldEnum]
@@ -113,7 +116,10 @@ export const AppointmentScalarFieldEnum = {
   status: 'status',
   createdAt: 'createdAt',
   usersId: 'usersId',
-  paymentStatus: 'paymentStatus'
+  paymentStatus: 'paymentStatus',
+  cashAmount: 'cashAmount',
+  cancelledBy: 'cancelledBy',
+  refundedAt: 'refundedAt'
 } as const
 
 export type AppointmentScalarFieldEnum = (typeof AppointmentScalarFieldEnum)[keyof typeof AppointmentScalarFieldEnum]
@@ -132,6 +138,16 @@ export const PaymentScalarFieldEnum = {
 } as const
 
 export type PaymentScalarFieldEnum = (typeof PaymentScalarFieldEnum)[keyof typeof PaymentScalarFieldEnum]
+
+
+export const LoginAttemptScalarFieldEnum = {
+  id: 'id',
+  email: 'email',
+  ip: 'ip',
+  createdAt: 'createdAt'
+} as const
+
+export type LoginAttemptScalarFieldEnum = (typeof LoginAttemptScalarFieldEnum)[keyof typeof LoginAttemptScalarFieldEnum]
 
 
 export const SortOrder = {

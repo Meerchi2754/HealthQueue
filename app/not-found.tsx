@@ -31,7 +31,7 @@ export default function NotFound() {
         {/* Action Buttons */}
         <div className="flex gap-4 justify-center">
           <Link
-            href="/user"
+            href="/"
             className="bg-blue-700 text-white px-5 py-2 rounded-md hover:bg-blue-800 transition"
           >
             Go Home

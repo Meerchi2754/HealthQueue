@@ -1,9 +1,11 @@
 import prisma from "@/lib/prisma";
 
+/** Returns empty details unless the id belongs to a doctor. */
 export async function getDoctorName(id: number) {
   const name = await prisma.users.findUnique({
     where: {
       id: id,
+      role: "DOCTOR",
     },
     select: {
       name: true,

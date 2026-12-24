@@ -1,7 +1,12 @@
+import { getClinicUser } from "@/utils/getClinicUser";
 import { getAppointments } from "@/services/clinic/appointment"
 import { NextResponse } from "next/server";
 
 export async function GET() {
+  if (!(await getClinicUser())) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
   try {
     const getAllAppointment = await getAppointments();
     if (!getAllAppointment) {
@@ -12,6 +17,10 @@ export async function GET() {
     }
     return NextResponse.json({ data: getAllAppointment }, { status: 200 });
   } catch (error) {
-    return NextResponse.json({ error: error }, { status: 400 });
+    console.error("Could not load the appointments:", error);
+    return NextResponse.json(
+      { error: "Could not load the appointments." },
+      { status: 500 },
+    );
   }
 }

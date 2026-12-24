@@ -1,15 +1,22 @@
 import { createToken } from "@/lib/jwt";
 import prisma from "@/lib/prisma";
+import {
+  clearLoginAttempts,
+  LOCK_MINUTES,
+  startLoginAttempt,
+} from "@/services/users/loginAttempts";
+import { clientIp } from "@/utils/clientIp";
 import { loginSchema } from "@/validation/loginFormSchema";
 import bcrypt from "bcryptjs";
 import { NextRequest, NextResponse } from "next/server";
 
+// Compared against when the email is unknown, so both cases take equally long
+const unknownUserHash = bcrypt.hash("no such user", 10);
+
 export async function POST(req: NextRequest) {
   try {
-    const body = await req.json();
-    const { email, password } = body;
-
-    const validationResult = loginSchema.safeParse({ email, password });
+    const body = await req.json().catch(() => null);
+    const validationResult = loginSchema.safeParse(body);
     if (!validationResult.success) {
       return NextResponse.json(
         {
@@ -18,39 +25,47 @@ export async function POST(req: NextRequest) {
         { status: 400 },
       );
     }
+    const { email, password } = validationResult.data;
+    const ip = clientIp(req);
 
-    const response = await prisma.users.findUnique({
-      where: {
-        email,
-      },
-    });
-
-    if (!response) {
+    if (!(await startLoginAttempt(email, ip))) {
       return NextResponse.json(
         {
-          error: "User Not Found",
+          error: `Too many attempts. Please try again in ${LOCK_MINUTES} minutes.`,
         },
-        {
-          status: 401,
-        },
+        { status: 429 },
       );
     }
-    const isMatch = await bcrypt.compare(password, response.password);
-    if (!isMatch) {
+
+    const user = await prisma.users.findUnique({ where: { email } });
+    const isMatch = await bcrypt.compare(
+      password,
+      user?.password ?? (await unknownUserHash),
+    );
+    if (!user || !isMatch) {
       return NextResponse.json(
-        { message: "Invalid credentials" },
+        { error: "Wrong email or password." },
         { status: 401 },
       );
     }
-    response.password = "";
+    await clearLoginAttempts(email, ip);
+
     const token = createToken({
-      id: response.id,
-      email: response.email,
-      role: response.role,
+      id: user.id,
+      email: user.email,
+      role: user.role,
     });
 
     const res = NextResponse.json(
-      { message: "Login Successful", data: response },
+      {
+        message: "Login Successful",
+        data: {
+          id: user.id,
+          name: user.name,
+          email: user.email,
+          role: user.role,
+        },
+      },
       { status: 200 },
     );
 
@@ -64,6 +79,10 @@ export async function POST(req: NextRequest) {
 
     return res;
   } catch (error) {
-    return NextResponse.json({ error: error }, { status: 400 });
+    console.error("Login error:", error);
+    return NextResponse.json(
+      { error: "Could not log in. Please try again." },
+      { status: 500 },
+    );
   }
 }

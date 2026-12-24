@@ -61,3 +61,8 @@ export type Appointment = Prisma.AppointmentModel
  * 
  */
 export type Payment = Prisma.PaymentModel
+/**
+ * Model LoginAttempt
+ * 
+ */
+export type LoginAttempt = Prisma.LoginAttemptModel

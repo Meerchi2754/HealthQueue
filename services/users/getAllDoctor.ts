@@ -4,7 +4,9 @@ export async function getAllDoctor() {
     where: {
       role: "DOCTOR",
     },
+    orderBy: { name: "asc" },
     select: {
+      id: true,
       name: true,
       email: true,
       phonenumber: true,
@@ -13,10 +15,13 @@ export async function getAllDoctor() {
           doctorId: true,
           speciality: true,
           degree: true,
+          fees: true,
           timeSlot: true,
           startTime: true,
           endTime: true,
           isAvailable: true,
+          workingDays: true,
+          daysOff: true,
         },
       },
     },

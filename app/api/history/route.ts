@@ -12,6 +12,10 @@ export async function GET(req: NextRequest) {
     const history = await historyAppointment(user.id);
     return NextResponse.json({ data: history }, { status: 200 });
   } catch (error) {
-    return NextResponse.json({ error: error }, { status: 400 });
+    console.error("Could not load the history:", error);
+    return NextResponse.json(
+      { error: "Could not load the history." },
+      { status: 500 },
+    );
   }
 }

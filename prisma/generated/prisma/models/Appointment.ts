@@ -31,6 +31,7 @@ export type AppointmentAvgAggregateOutputType = {
   patientId: number | null
   doctorId: number | null
   usersId: number | null
+  cashAmount: number | null
 }
 
 export type AppointmentSumAggregateOutputType = {
@@ -38,6 +39,7 @@ export type AppointmentSumAggregateOutputType = {
   patientId: number | null
   doctorId: number | null
   usersId: number | null
+  cashAmount: number | null
 }
 
 export type AppointmentMinAggregateOutputType = {
@@ -53,6 +55,9 @@ export type AppointmentMinAggregateOutputType = {
   createdAt: Date | null
   usersId: number | null
   paymentStatus: $Enums.PaymentStatus | null
+  cashAmount: number | null
+  cancelledBy: $Enums.CancelledBy | null
+  refundedAt: Date | null
 }
 
 export type AppointmentMaxAggregateOutputType = {
@@ -68,6 +73,9 @@ export type AppointmentMaxAggregateOutputType = {
   createdAt: Date | null
   usersId: number | null
   paymentStatus: $Enums.PaymentStatus | null
+  cashAmount: number | null
+  cancelledBy: $Enums.CancelledBy | null
+  refundedAt: Date | null
 }
 
 export type AppointmentCountAggregateOutputType = {
@@ -83,6 +91,9 @@ export type AppointmentCountAggregateOutputType = {
   createdAt: number
   usersId: number
   paymentStatus: number
+  cashAmount: number
+  cancelledBy: number
+  refundedAt: number
   _all: number
 }
 
@@ -92,6 +103,7 @@ export type AppointmentAvgAggregateInputType = {
   patientId?: true
   doctorId?: true
   usersId?: true
+  cashAmount?: true
 }
 
 export type AppointmentSumAggregateInputType = {
@@ -99,6 +111,7 @@ export type AppointmentSumAggregateInputType = {
   patientId?: true
   doctorId?: true
   usersId?: true
+  cashAmount?: true
 }
 
 export type AppointmentMinAggregateInputType = {
@@ -114,6 +127,9 @@ export type AppointmentMinAggregateInputType = {
   createdAt?: true
   usersId?: true
   paymentStatus?: true
+  cashAmount?: true
+  cancelledBy?: true
+  refundedAt?: true
 }
 
 export type AppointmentMaxAggregateInputType = {
@@ -129,6 +145,9 @@ export type AppointmentMaxAggregateInputType = {
   createdAt?: true
   usersId?: true
   paymentStatus?: true
+  cashAmount?: true
+  cancelledBy?: true
+  refundedAt?: true
 }
 
 export type AppointmentCountAggregateInputType = {
@@ -144,6 +163,9 @@ export type AppointmentCountAggregateInputType = {
   createdAt?: true
   usersId?: true
   paymentStatus?: true
+  cashAmount?: true
+  cancelledBy?: true
+  refundedAt?: true
   _all?: true
 }
 
@@ -246,6 +268,9 @@ export type AppointmentGroupByOutputType = {
   createdAt: Date
   usersId: number | null
   paymentStatus: $Enums.PaymentStatus
+  cashAmount: number | null
+  cancelledBy: $Enums.CancelledBy | null
+  refundedAt: Date | null
   _count: AppointmentCountAggregateOutputType | null
   _avg: AppointmentAvgAggregateOutputType | null
   _sum: AppointmentSumAggregateOutputType | null
@@ -284,6 +309,9 @@ export type AppointmentWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"Appointment"> | Date | string
   usersId?: Prisma.IntNullableFilter<"Appointment"> | number | null
   paymentStatus?: Prisma.EnumPaymentStatusFilter<"Appointment"> | $Enums.PaymentStatus
+  cashAmount?: Prisma.IntNullableFilter<"Appointment"> | number | null
+  cancelledBy?: Prisma.EnumCancelledByNullableFilter<"Appointment"> | $Enums.CancelledBy | null
+  refundedAt?: Prisma.DateTimeNullableFilter<"Appointment"> | Date | string | null
   patient?: Prisma.XOR<Prisma.UsersScalarRelationFilter, Prisma.UsersWhereInput>
   doctor?: Prisma.XOR<Prisma.UsersScalarRelationFilter, Prisma.UsersWhereInput>
   users?: Prisma.XOR<Prisma.UsersNullableScalarRelationFilter, Prisma.UsersWhereInput> | null
@@ -303,6 +331,9 @@ export type AppointmentOrderByWithRelationInput = {
   createdAt?: Prisma.SortOrder
   usersId?: Prisma.SortOrderInput | Prisma.SortOrder
   paymentStatus?: Prisma.SortOrder
+  cashAmount?: Prisma.SortOrderInput | Prisma.SortOrder
+  cancelledBy?: Prisma.SortOrderInput | Prisma.SortOrder
+  refundedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   patient?: Prisma.UsersOrderByWithRelationInput
   doctor?: Prisma.UsersOrderByWithRelationInput
   users?: Prisma.UsersOrderByWithRelationInput
@@ -311,6 +342,7 @@ export type AppointmentOrderByWithRelationInput = {
 
 export type AppointmentWhereUniqueInput = Prisma.AtLeast<{
   id?: number
+  doctorId_date_slotTime?: Prisma.AppointmentDoctorIdDateSlotTimeCompoundUniqueInput
   AND?: Prisma.AppointmentWhereInput | Prisma.AppointmentWhereInput[]
   OR?: Prisma.AppointmentWhereInput[]
   NOT?: Prisma.AppointmentWhereInput | Prisma.AppointmentWhereInput[]
@@ -325,11 +357,14 @@ export type AppointmentWhereUniqueInput = Prisma.AtLeast<{
   createdAt?: Prisma.DateTimeFilter<"Appointment"> | Date | string
   usersId?: Prisma.IntNullableFilter<"Appointment"> | number | null
   paymentStatus?: Prisma.EnumPaymentStatusFilter<"Appointment"> | $Enums.PaymentStatus
+  cashAmount?: Prisma.IntNullableFilter<"Appointment"> | number | null
+  cancelledBy?: Prisma.EnumCancelledByNullableFilter<"Appointment"> | $Enums.CancelledBy | null
+  refundedAt?: Prisma.DateTimeNullableFilter<"Appointment"> | Date | string | null
   patient?: Prisma.XOR<Prisma.UsersScalarRelationFilter, Prisma.UsersWhereInput>
   doctor?: Prisma.XOR<Prisma.UsersScalarRelationFilter, Prisma.UsersWhereInput>
   users?: Prisma.XOR<Prisma.UsersNullableScalarRelationFilter, Prisma.UsersWhereInput> | null
   payment?: Prisma.XOR<Prisma.PaymentNullableScalarRelationFilter, Prisma.PaymentWhereInput> | null
-}, "id">
+}, "id" | "doctorId_date_slotTime">
 
 export type AppointmentOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -344,6 +379,9 @@ export type AppointmentOrderByWithAggregationInput = {
   createdAt?: Prisma.SortOrder
   usersId?: Prisma.SortOrderInput | Prisma.SortOrder
   paymentStatus?: Prisma.SortOrder
+  cashAmount?: Prisma.SortOrderInput | Prisma.SortOrder
+  cancelledBy?: Prisma.SortOrderInput | Prisma.SortOrder
+  refundedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.AppointmentCountOrderByAggregateInput
   _avg?: Prisma.AppointmentAvgOrderByAggregateInput
   _max?: Prisma.AppointmentMaxOrderByAggregateInput
@@ -367,6 +405,9 @@ export type AppointmentScalarWhereWithAggregatesInput = {
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Appointment"> | Date | string
   usersId?: Prisma.IntNullableWithAggregatesFilter<"Appointment"> | number | null
   paymentStatus?: Prisma.EnumPaymentStatusWithAggregatesFilter<"Appointment"> | $Enums.PaymentStatus
+  cashAmount?: Prisma.IntNullableWithAggregatesFilter<"Appointment"> | number | null
+  cancelledBy?: Prisma.EnumCancelledByNullableWithAggregatesFilter<"Appointment"> | $Enums.CancelledBy | null
+  refundedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Appointment"> | Date | string | null
 }
 
 export type AppointmentCreateInput = {
@@ -378,6 +419,9 @@ export type AppointmentCreateInput = {
   status?: $Enums.AppointmentStatus
   createdAt?: Date | string
   paymentStatus?: $Enums.PaymentStatus
+  cashAmount?: number | null
+  cancelledBy?: $Enums.CancelledBy | null
+  refundedAt?: Date | string | null
   patient: Prisma.UsersCreateNestedOneWithoutPatientAppointmentsInput
   doctor: Prisma.UsersCreateNestedOneWithoutDoctorAppointmentsInput
   users?: Prisma.UsersCreateNestedOneWithoutAppointmentsInput
@@ -397,6 +441,9 @@ export type AppointmentUncheckedCreateInput = {
   createdAt?: Date | string
   usersId?: number | null
   paymentStatus?: $Enums.PaymentStatus
+  cashAmount?: number | null
+  cancelledBy?: $Enums.CancelledBy | null
+  refundedAt?: Date | string | null
   payment?: Prisma.PaymentUncheckedCreateNestedOneWithoutAppointmentInput
 }
 
@@ -409,6 +456,9 @@ export type AppointmentUpdateInput = {
   status?: Prisma.EnumAppointmentStatusFieldUpdateOperationsInput | $Enums.AppointmentStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
+  cashAmount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  cancelledBy?: Prisma.NullableEnumCancelledByFieldUpdateOperationsInput | $Enums.CancelledBy | null
+  refundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   patient?: Prisma.UsersUpdateOneRequiredWithoutPatientAppointmentsNestedInput
   doctor?: Prisma.UsersUpdateOneRequiredWithoutDoctorAppointmentsNestedInput
   users?: Prisma.UsersUpdateOneWithoutAppointmentsNestedInput
@@ -428,6 +478,9 @@ export type AppointmentUncheckedUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   usersId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
+  cashAmount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  cancelledBy?: Prisma.NullableEnumCancelledByFieldUpdateOperationsInput | $Enums.CancelledBy | null
+  refundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   payment?: Prisma.PaymentUncheckedUpdateOneWithoutAppointmentNestedInput
 }
 
@@ -444,6 +497,9 @@ export type AppointmentCreateManyInput = {
   createdAt?: Date | string
   usersId?: number | null
   paymentStatus?: $Enums.PaymentStatus
+  cashAmount?: number | null
+  cancelledBy?: $Enums.CancelledBy | null
+  refundedAt?: Date | string | null
 }
 
 export type AppointmentUpdateManyMutationInput = {
@@ -455,6 +511,9 @@ export type AppointmentUpdateManyMutationInput = {
   status?: Prisma.EnumAppointmentStatusFieldUpdateOperationsInput | $Enums.AppointmentStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
+  cashAmount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  cancelledBy?: Prisma.NullableEnumCancelledByFieldUpdateOperationsInput | $Enums.CancelledBy | null
+  refundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type AppointmentUncheckedUpdateManyInput = {
@@ -470,6 +529,9 @@ export type AppointmentUncheckedUpdateManyInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   usersId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
+  cashAmount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  cancelledBy?: Prisma.NullableEnumCancelledByFieldUpdateOperationsInput | $Enums.CancelledBy | null
+  refundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type AppointmentListRelationFilter = {
@@ -480,6 +542,12 @@ export type AppointmentListRelationFilter = {
 
 export type AppointmentOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
+}
+
+export type AppointmentDoctorIdDateSlotTimeCompoundUniqueInput = {
+  doctorId: number
+  date: string
+  slotTime: string
 }
 
 export type AppointmentCountOrderByAggregateInput = {
@@ -495,6 +563,9 @@ export type AppointmentCountOrderByAggregateInput = {
   createdAt?: Prisma.SortOrder
   usersId?: Prisma.SortOrder
   paymentStatus?: Prisma.SortOrder
+  cashAmount?: Prisma.SortOrder
+  cancelledBy?: Prisma.SortOrder
+  refundedAt?: Prisma.SortOrder
 }
 
 export type AppointmentAvgOrderByAggregateInput = {
@@ -502,6 +573,7 @@ export type AppointmentAvgOrderByAggregateInput = {
   patientId?: Prisma.SortOrder
   doctorId?: Prisma.SortOrder
   usersId?: Prisma.SortOrder
+  cashAmount?: Prisma.SortOrder
 }
 
 export type AppointmentMaxOrderByAggregateInput = {
@@ -517,6 +589,9 @@ export type AppointmentMaxOrderByAggregateInput = {
   createdAt?: Prisma.SortOrder
   usersId?: Prisma.SortOrder
   paymentStatus?: Prisma.SortOrder
+  cashAmount?: Prisma.SortOrder
+  cancelledBy?: Prisma.SortOrder
+  refundedAt?: Prisma.SortOrder
 }
 
 export type AppointmentMinOrderByAggregateInput = {
@@ -532,6 +607,9 @@ export type AppointmentMinOrderByAggregateInput = {
   createdAt?: Prisma.SortOrder
   usersId?: Prisma.SortOrder
   paymentStatus?: Prisma.SortOrder
+  cashAmount?: Prisma.SortOrder
+  cancelledBy?: Prisma.SortOrder
+  refundedAt?: Prisma.SortOrder
 }
 
 export type AppointmentSumOrderByAggregateInput = {
@@ -539,6 +617,7 @@ export type AppointmentSumOrderByAggregateInput = {
   patientId?: Prisma.SortOrder
   doctorId?: Prisma.SortOrder
   usersId?: Prisma.SortOrder
+  cashAmount?: Prisma.SortOrder
 }
 
 export type AppointmentScalarRelationFilter = {
@@ -688,6 +767,14 @@ export type EnumPaymentStatusFieldUpdateOperationsInput = {
   set?: $Enums.PaymentStatus
 }
 
+export type NullableEnumCancelledByFieldUpdateOperationsInput = {
+  set?: $Enums.CancelledBy | null
+}
+
+export type NullableDateTimeFieldUpdateOperationsInput = {
+  set?: Date | string | null
+}
+
 export type AppointmentCreateNestedOneWithoutPaymentInput = {
   create?: Prisma.XOR<Prisma.AppointmentCreateWithoutPaymentInput, Prisma.AppointmentUncheckedCreateWithoutPaymentInput>
   connectOrCreate?: Prisma.AppointmentCreateOrConnectWithoutPaymentInput
@@ -711,6 +798,9 @@ export type AppointmentCreateWithoutPatientInput = {
   status?: $Enums.AppointmentStatus
   createdAt?: Date | string
   paymentStatus?: $Enums.PaymentStatus
+  cashAmount?: number | null
+  cancelledBy?: $Enums.CancelledBy | null
+  refundedAt?: Date | string | null
   doctor: Prisma.UsersCreateNestedOneWithoutDoctorAppointmentsInput
   users?: Prisma.UsersCreateNestedOneWithoutAppointmentsInput
   payment?: Prisma.PaymentCreateNestedOneWithoutAppointmentInput
@@ -728,6 +818,9 @@ export type AppointmentUncheckedCreateWithoutPatientInput = {
   createdAt?: Date | string
   usersId?: number | null
   paymentStatus?: $Enums.PaymentStatus
+  cashAmount?: number | null
+  cancelledBy?: $Enums.CancelledBy | null
+  refundedAt?: Date | string | null
   payment?: Prisma.PaymentUncheckedCreateNestedOneWithoutAppointmentInput
 }
 
@@ -750,6 +843,9 @@ export type AppointmentCreateWithoutDoctorInput = {
   status?: $Enums.AppointmentStatus
   createdAt?: Date | string
   paymentStatus?: $Enums.PaymentStatus
+  cashAmount?: number | null
+  cancelledBy?: $Enums.CancelledBy | null
+  refundedAt?: Date | string | null
   patient: Prisma.UsersCreateNestedOneWithoutPatientAppointmentsInput
   users?: Prisma.UsersCreateNestedOneWithoutAppointmentsInput
   payment?: Prisma.PaymentCreateNestedOneWithoutAppointmentInput
@@ -767,6 +863,9 @@ export type AppointmentUncheckedCreateWithoutDoctorInput = {
   createdAt?: Date | string
   usersId?: number | null
   paymentStatus?: $Enums.PaymentStatus
+  cashAmount?: number | null
+  cancelledBy?: $Enums.CancelledBy | null
+  refundedAt?: Date | string | null
   payment?: Prisma.PaymentUncheckedCreateNestedOneWithoutAppointmentInput
 }
 
@@ -789,6 +888,9 @@ export type AppointmentCreateWithoutUsersInput = {
   status?: $Enums.AppointmentStatus
   createdAt?: Date | string
   paymentStatus?: $Enums.PaymentStatus
+  cashAmount?: number | null
+  cancelledBy?: $Enums.CancelledBy | null
+  refundedAt?: Date | string | null
   patient: Prisma.UsersCreateNestedOneWithoutPatientAppointmentsInput
   doctor: Prisma.UsersCreateNestedOneWithoutDoctorAppointmentsInput
   payment?: Prisma.PaymentCreateNestedOneWithoutAppointmentInput
@@ -806,6 +908,9 @@ export type AppointmentUncheckedCreateWithoutUsersInput = {
   status?: $Enums.AppointmentStatus
   createdAt?: Date | string
   paymentStatus?: $Enums.PaymentStatus
+  cashAmount?: number | null
+  cancelledBy?: $Enums.CancelledBy | null
+  refundedAt?: Date | string | null
   payment?: Prisma.PaymentUncheckedCreateNestedOneWithoutAppointmentInput
 }
 
@@ -851,6 +956,9 @@ export type AppointmentScalarWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"Appointment"> | Date | string
   usersId?: Prisma.IntNullableFilter<"Appointment"> | number | null
   paymentStatus?: Prisma.EnumPaymentStatusFilter<"Appointment"> | $Enums.PaymentStatus
+  cashAmount?: Prisma.IntNullableFilter<"Appointment"> | number | null
+  cancelledBy?: Prisma.EnumCancelledByNullableFilter<"Appointment"> | $Enums.CancelledBy | null
+  refundedAt?: Prisma.DateTimeNullableFilter<"Appointment"> | Date | string | null
 }
 
 export type AppointmentUpsertWithWhereUniqueWithoutDoctorInput = {
@@ -894,6 +1002,9 @@ export type AppointmentCreateWithoutPaymentInput = {
   status?: $Enums.AppointmentStatus
   createdAt?: Date | string
   paymentStatus?: $Enums.PaymentStatus
+  cashAmount?: number | null
+  cancelledBy?: $Enums.CancelledBy | null
+  refundedAt?: Date | string | null
   patient: Prisma.UsersCreateNestedOneWithoutPatientAppointmentsInput
   doctor: Prisma.UsersCreateNestedOneWithoutDoctorAppointmentsInput
   users?: Prisma.UsersCreateNestedOneWithoutAppointmentsInput
@@ -912,6 +1023,9 @@ export type AppointmentUncheckedCreateWithoutPaymentInput = {
   createdAt?: Date | string
   usersId?: number | null
   paymentStatus?: $Enums.PaymentStatus
+  cashAmount?: number | null
+  cancelledBy?: $Enums.CancelledBy | null
+  refundedAt?: Date | string | null
 }
 
 export type AppointmentCreateOrConnectWithoutPaymentInput = {
@@ -939,6 +1053,9 @@ export type AppointmentUpdateWithoutPaymentInput = {
   status?: Prisma.EnumAppointmentStatusFieldUpdateOperationsInput | $Enums.AppointmentStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
+  cashAmount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  cancelledBy?: Prisma.NullableEnumCancelledByFieldUpdateOperationsInput | $Enums.CancelledBy | null
+  refundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   patient?: Prisma.UsersUpdateOneRequiredWithoutPatientAppointmentsNestedInput
   doctor?: Prisma.UsersUpdateOneRequiredWithoutDoctorAppointmentsNestedInput
   users?: Prisma.UsersUpdateOneWithoutAppointmentsNestedInput
@@ -957,6 +1074,9 @@ export type AppointmentUncheckedUpdateWithoutPaymentInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   usersId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
+  cashAmount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  cancelledBy?: Prisma.NullableEnumCancelledByFieldUpdateOperationsInput | $Enums.CancelledBy | null
+  refundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type AppointmentCreateManyPatientInput = {
@@ -971,6 +1091,9 @@ export type AppointmentCreateManyPatientInput = {
   createdAt?: Date | string
   usersId?: number | null
   paymentStatus?: $Enums.PaymentStatus
+  cashAmount?: number | null
+  cancelledBy?: $Enums.CancelledBy | null
+  refundedAt?: Date | string | null
 }
 
 export type AppointmentCreateManyDoctorInput = {
@@ -985,6 +1108,9 @@ export type AppointmentCreateManyDoctorInput = {
   createdAt?: Date | string
   usersId?: number | null
   paymentStatus?: $Enums.PaymentStatus
+  cashAmount?: number | null
+  cancelledBy?: $Enums.CancelledBy | null
+  refundedAt?: Date | string | null
 }
 
 export type AppointmentCreateManyUsersInput = {
@@ -999,6 +1125,9 @@ export type AppointmentCreateManyUsersInput = {
   status?: $Enums.AppointmentStatus
   createdAt?: Date | string
   paymentStatus?: $Enums.PaymentStatus
+  cashAmount?: number | null
+  cancelledBy?: $Enums.CancelledBy | null
+  refundedAt?: Date | string | null
 }
 
 export type AppointmentUpdateWithoutPatientInput = {
@@ -1010,6 +1139,9 @@ export type AppointmentUpdateWithoutPatientInput = {
   status?: Prisma.EnumAppointmentStatusFieldUpdateOperationsInput | $Enums.AppointmentStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
+  cashAmount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  cancelledBy?: Prisma.NullableEnumCancelledByFieldUpdateOperationsInput | $Enums.CancelledBy | null
+  refundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   doctor?: Prisma.UsersUpdateOneRequiredWithoutDoctorAppointmentsNestedInput
   users?: Prisma.UsersUpdateOneWithoutAppointmentsNestedInput
   payment?: Prisma.PaymentUpdateOneWithoutAppointmentNestedInput
@@ -1027,6 +1159,9 @@ export type AppointmentUncheckedUpdateWithoutPatientInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   usersId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
+  cashAmount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  cancelledBy?: Prisma.NullableEnumCancelledByFieldUpdateOperationsInput | $Enums.CancelledBy | null
+  refundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   payment?: Prisma.PaymentUncheckedUpdateOneWithoutAppointmentNestedInput
 }
 
@@ -1042,6 +1177,9 @@ export type AppointmentUncheckedUpdateManyWithoutPatientInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   usersId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
+  cashAmount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  cancelledBy?: Prisma.NullableEnumCancelledByFieldUpdateOperationsInput | $Enums.CancelledBy | null
+  refundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type AppointmentUpdateWithoutDoctorInput = {
@@ -1053,6 +1191,9 @@ export type AppointmentUpdateWithoutDoctorInput = {
   status?: Prisma.EnumAppointmentStatusFieldUpdateOperationsInput | $Enums.AppointmentStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
+  cashAmount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  cancelledBy?: Prisma.NullableEnumCancelledByFieldUpdateOperationsInput | $Enums.CancelledBy | null
+  refundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   patient?: Prisma.UsersUpdateOneRequiredWithoutPatientAppointmentsNestedInput
   users?: Prisma.UsersUpdateOneWithoutAppointmentsNestedInput
   payment?: Prisma.PaymentUpdateOneWithoutAppointmentNestedInput
@@ -1070,6 +1211,9 @@ export type AppointmentUncheckedUpdateWithoutDoctorInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   usersId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
+  cashAmount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  cancelledBy?: Prisma.NullableEnumCancelledByFieldUpdateOperationsInput | $Enums.CancelledBy | null
+  refundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   payment?: Prisma.PaymentUncheckedUpdateOneWithoutAppointmentNestedInput
 }
 
@@ -1085,6 +1229,9 @@ export type AppointmentUncheckedUpdateManyWithoutDoctorInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   usersId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
+  cashAmount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  cancelledBy?: Prisma.NullableEnumCancelledByFieldUpdateOperationsInput | $Enums.CancelledBy | null
+  refundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type AppointmentUpdateWithoutUsersInput = {
@@ -1096,6 +1243,9 @@ export type AppointmentUpdateWithoutUsersInput = {
   status?: Prisma.EnumAppointmentStatusFieldUpdateOperationsInput | $Enums.AppointmentStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
+  cashAmount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  cancelledBy?: Prisma.NullableEnumCancelledByFieldUpdateOperationsInput | $Enums.CancelledBy | null
+  refundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   patient?: Prisma.UsersUpdateOneRequiredWithoutPatientAppointmentsNestedInput
   doctor?: Prisma.UsersUpdateOneRequiredWithoutDoctorAppointmentsNestedInput
   payment?: Prisma.PaymentUpdateOneWithoutAppointmentNestedInput
@@ -1113,6 +1263,9 @@ export type AppointmentUncheckedUpdateWithoutUsersInput = {
   status?: Prisma.EnumAppointmentStatusFieldUpdateOperationsInput | $Enums.AppointmentStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
+  cashAmount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  cancelledBy?: Prisma.NullableEnumCancelledByFieldUpdateOperationsInput | $Enums.CancelledBy | null
+  refundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   payment?: Prisma.PaymentUncheckedUpdateOneWithoutAppointmentNestedInput
 }
 
@@ -1128,6 +1281,9 @@ export type AppointmentUncheckedUpdateManyWithoutUsersInput = {
   status?: Prisma.EnumAppointmentStatusFieldUpdateOperationsInput | $Enums.AppointmentStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
+  cashAmount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  cancelledBy?: Prisma.NullableEnumCancelledByFieldUpdateOperationsInput | $Enums.CancelledBy | null
+  refundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 
@@ -1145,6 +1301,9 @@ export type AppointmentSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   createdAt?: boolean
   usersId?: boolean
   paymentStatus?: boolean
+  cashAmount?: boolean
+  cancelledBy?: boolean
+  refundedAt?: boolean
   patient?: boolean | Prisma.UsersDefaultArgs<ExtArgs>
   doctor?: boolean | Prisma.UsersDefaultArgs<ExtArgs>
   users?: boolean | Prisma.Appointment$usersArgs<ExtArgs>
@@ -1164,6 +1323,9 @@ export type AppointmentSelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
   createdAt?: boolean
   usersId?: boolean
   paymentStatus?: boolean
+  cashAmount?: boolean
+  cancelledBy?: boolean
+  refundedAt?: boolean
   patient?: boolean | Prisma.UsersDefaultArgs<ExtArgs>
   doctor?: boolean | Prisma.UsersDefaultArgs<ExtArgs>
   users?: boolean | Prisma.Appointment$usersArgs<ExtArgs>
@@ -1182,6 +1344,9 @@ export type AppointmentSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
   createdAt?: boolean
   usersId?: boolean
   paymentStatus?: boolean
+  cashAmount?: boolean
+  cancelledBy?: boolean
+  refundedAt?: boolean
   patient?: boolean | Prisma.UsersDefaultArgs<ExtArgs>
   doctor?: boolean | Prisma.UsersDefaultArgs<ExtArgs>
   users?: boolean | Prisma.Appointment$usersArgs<ExtArgs>
@@ -1200,9 +1365,12 @@ export type AppointmentSelectScalar = {
   createdAt?: boolean
   usersId?: boolean
   paymentStatus?: boolean
+  cashAmount?: boolean
+  cancelledBy?: boolean
+  refundedAt?: boolean
 }
 
-export type AppointmentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "patientId" | "doctorId" | "patientName" | "gender" | "paymentMethod" | "slotTime" | "date" | "status" | "createdAt" | "usersId" | "paymentStatus", ExtArgs["result"]["appointment"]>
+export type AppointmentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "patientId" | "doctorId" | "patientName" | "gender" | "paymentMethod" | "slotTime" | "date" | "status" | "createdAt" | "usersId" | "paymentStatus" | "cashAmount" | "cancelledBy" | "refundedAt", ExtArgs["result"]["appointment"]>
 export type AppointmentInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   patient?: boolean | Prisma.UsersDefaultArgs<ExtArgs>
   doctor?: boolean | Prisma.UsersDefaultArgs<ExtArgs>
@@ -1241,6 +1409,15 @@ export type $AppointmentPayload<ExtArgs extends runtime.Types.Extensions.Interna
     createdAt: Date
     usersId: number | null
     paymentStatus: $Enums.PaymentStatus
+    /**
+     * Fee for a cash booking, in paise like Payment.amount
+     */
+    cashAmount: number | null
+    /**
+     * Empty when an unpaid online booking ran out of time
+     */
+    cancelledBy: $Enums.CancelledBy | null
+    refundedAt: Date | null
   }, ExtArgs["result"]["appointment"]>
   composites: {}
 }
@@ -1680,6 +1857,9 @@ export interface AppointmentFieldRefs {
   readonly createdAt: Prisma.FieldRef<"Appointment", 'DateTime'>
   readonly usersId: Prisma.FieldRef<"Appointment", 'Int'>
   readonly paymentStatus: Prisma.FieldRef<"Appointment", 'PaymentStatus'>
+  readonly cashAmount: Prisma.FieldRef<"Appointment", 'Int'>
+  readonly cancelledBy: Prisma.FieldRef<"Appointment", 'CancelledBy'>
+  readonly refundedAt: Prisma.FieldRef<"Appointment", 'DateTime'>
 }
     
 

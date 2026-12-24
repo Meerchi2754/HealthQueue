@@ -1,64 +1,39 @@
-import crypto from "crypto";
-import { NextResponse, NextRequest } from "next/server";
-import { createAppointment } from "@/services/users/createAppointment";
-import { createPayment } from "@/services/payment/createPayment";
+import { confirmPayment } from "@/services/payment/confirmPayment";
+import { isValidSignature } from "@/utils/razorpaySignature";
+import { NextRequest, NextResponse } from "next/server";
 
 export async function POST(req: NextRequest) {
   try {
-    const {
-      razorpayOrderId,
-      razorpayPaymentId,
-      razorpaySignature,
-      amount,
-      currency,
-    } = await req.json();
+    const { razorpayOrderId, razorpayPaymentId, razorpaySignature } =
+      await req.json();
 
-    const body = razorpayOrderId + "|" + razorpayPaymentId;
-    const expectedSignature = crypto
-      .createHmac("sha256", process.env.RAZORPAY_KEY_SECRET!)
-      .update(body)
-      .digest("hex");
-
-    if (expectedSignature !== razorpaySignature) {
+    if (
+      typeof razorpayOrderId !== "string" ||
+      typeof razorpayPaymentId !== "string" ||
+      typeof razorpaySignature !== "string" ||
+      !isValidSignature(
+        `${razorpayOrderId}|${razorpayPaymentId}`,
+        razorpaySignature,
+        process.env.RAZORPAY_KEY_SECRET!,
+      )
+    ) {
       return NextResponse.json({ error: "Invalid Signature" }, { status: 400 });
     }
 
-    // const appointment = await createAppointment(
-    //   patientId,
-    //   patientName,
-    //   doctorId,
-    //   slotTime,
-    //   date,
-    //   gender,
-    //   paymentMethod,
-    // );
-    // if (!appointment) {
-    //   return NextResponse.json(
-    //     { message: "Appointment Not Created" },
-    //     { status: 400 },
-    //   );
-    // }
-    // console.log("APPOINTMENT CREATED");
-
-    // ✅ CREATE PAYMENT
-    // const payment = await createPayment(
-    //   appointment.id,
-    //   razorpayOrderId,
-    //   razorpayPaymentId,
-    //   razorpaySignature,
-    //   amount,
-    //   currency,
-    // );
-    // console.log("PAYMENT CREATED");
-    // if (!payment) {
-    //   return NextResponse.json(
-    //     { message: "Payment Not Created" },
-    //     { status: 400 },
-    //   );
-    // }
-    return NextResponse.json({ success: true }, { status: 200 });
+    const result = await confirmPayment(
+      razorpayOrderId,
+      razorpayPaymentId,
+      razorpaySignature,
+    );
+    if (result === "unknown") {
+      return NextResponse.json({ error: "Order not found" }, { status: 404 });
+    }
+    return NextResponse.json({ result }, { status: 200 });
   } catch (error) {
-    console.log(error);
-    return NextResponse.json({ error: error }, { status: 500 });
+    console.error("Payment verification error:", error);
+    return NextResponse.json(
+      { error: "Could not confirm the payment" },
+      { status: 500 },
+    );
   }
 }
