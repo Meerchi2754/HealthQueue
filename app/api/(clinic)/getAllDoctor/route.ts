@@ -1,7 +1,12 @@
+import { getClinicUser } from "@/utils/getClinicUser";
 import { getAllDoctor } from "@/services/users/getAllDoctor";
 import { NextResponse } from "next/server";
 
 export async function GET() {
+  if (!(await getClinicUser())) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
   try {
     const allDoctor = await getAllDoctor();
     if (!allDoctor) {
@@ -12,6 +17,10 @@ export async function GET() {
     }
     return NextResponse.json({ data: allDoctor }, { status: 200 });
   } catch (error) {
-    return NextResponse.json({ error: error }, { status: 400 });
+    console.error("Could not load the doctors:", error);
+    return NextResponse.json(
+      { error: "Could not load the doctors." },
+      { status: 500 },
+    );
   }
 }

@@ -5,86 +5,127 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
+import AuthField from "@/component/authField";
+import { withBooking } from "@/utils/bookingLink";
 import { loginInputSchema } from "@/validation/loginFormSchema";
+
+type LoginErrors = Partial<Record<keyof loginInputSchema, string[]>>;
 
 export default function LoginPage() {
   const router = useRouter();
   const [loading, setLoading] = useState<boolean>(false);
-  const [error, setError] = useState<loginInputSchema>();
+  const [errors, setErrors] = useState<LoginErrors>({});
 
   const loginLogic = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setLoading(true);
     const formData = new FormData(e.currentTarget);
     const email = formData.get("email");
     const password = formData.get("password");
-    const res = await fetch("/api/login", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json", // IMPORTANT
-      },
-      body: JSON.stringify({
-        email,
-        password,
-      }),
-      credentials: "include", // allow cookie
-    });
+    setLoading(true);
+    setErrors({});
 
-    const data = await res.json();
+    try {
+      const res = await fetch("/api/login", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json", // IMPORTANT
+        },
+        body: JSON.stringify({
+          email,
+          password,
+        }),
+        credentials: "include", // allow cookie
+      });
 
-    if (!res.ok) {
+      const data = await res.json();
+
+      if (!res.ok) {
+        setLoading(false);
+        // The API sends field errors as an object and other errors as text
+        if (data.message && typeof data.message === "object") {
+          setErrors(data.message);
+          toast.error("Please check the highlighted fields.");
+          return;
+        }
+        const reason = data.error ?? data.message;
+        toast.error(typeof reason === "string" ? reason : "Login failed");
+        return;
+      }
+
+      if (data.data.role === Role.CLINIC) {
+        toast.success("Logged in as clinic");
+        router.push("/doctorList");
+        return;
+      }
+      if (data.data.role === Role.DOCTOR) {
+        toast.success("Logged in as doctor");
+        router.push("/doctor");
+        return;
+      }
+      toast.success("Logged in");
+      // Back to the time they picked before logging in, if there was one
+      const booking =
+        data.data.role === Role.PATIENT
+          ? withBooking(
+              "/appointment/booking",
+              new URLSearchParams(window.location.search),
+            )
+          : null;
+      router.push(booking ?? "/user");
+    } catch {
       setLoading(false);
-      setError(data.message);
-      toast.error(data.error || "Login Failed");
-      return;
+      toast.error("Could not reach the server. Please try again.");
     }
-    if (data.data.role === Role.CLINIC) {
-      toast.success("Login Successfull as Clinic");
-      router.push("/home");
-      return;
-    }
-    toast.success("Login In");
-    router.push("/user");
   };
 
   return (
     <form
       onSubmit={loginLogic}
-      className="bg-white p-8 rounded-xl shadow-lg w-full max-w-sm flex flex-col gap-5"
+      className="flex w-full flex-col gap-5"
     >
-      <h2 className="text-2xl font-bold text-center">Login</h2>
+      <div className="mb-3">
+        <h1 className="text-4xl font-bold tracking-tight text-slate-900">
+          Welcome back
+        </h1>
+        <p className="mt-2 text-base text-slate-600">
+          Log in to book and manage your appointments.
+        </p>
+      </div>
 
-      <input
+      <AuthField
+        label="Email"
         name="email"
-        type="text"
-        placeholder="Email"
-        className="border p-2 rounded"
+        type="email"
+        placeholder="you@example.com"
+        autoComplete="email"
+        errors={errors.email}
       />
-      {error && <p className="text-sm text-red-500">{error.email}</p>}
-      <input
+      <AuthField
+        label="Password"
         name="password"
         type="password"
-        placeholder="Password"
-        className="border p-2 rounded"
+        autoComplete="current-password"
+        errors={errors.password}
       />
-      {error && <span className="text-sm text-red-500">{error.password}</span>}
+
       <button
+        type="submit"
         disabled={loading}
-        className="bg-blue-700 text-white p-2 rounded cursor-pointer disabled:bg-gray-500"
+        className="mt-1 h-12 cursor-pointer rounded-xl bg-blue-700 text-base font-medium text-white transition-colors hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 disabled:cursor-not-allowed disabled:bg-slate-500"
       >
         {loading ? (
           <span className="flex items-center justify-center gap-2">
-            <span className="h-4 w-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
-            Logining...
+            <span className="h-4 w-4 border-2 border-white border-t-transparent rounded-full animate-spin motion-reduce:animate-none"></span>
+            Logging in...
           </span>
         ) : (
-          <p>Login</p>
+          "Login"
         )}
       </button>
 
-      <p className="text-sm text-center">
-        Don't have an account?{" "}
-        <Link href="/register" className="text-blue-600">
+      <p className="text-center text-base text-slate-600">
+        Don&apos;t have an account?{" "}
+        <Link href="/register" className="font-medium text-blue-700 underline-offset-4 hover:underline">
           Sign Up
         </Link>
       </p>

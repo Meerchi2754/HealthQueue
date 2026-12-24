@@ -1,16 +1,24 @@
 import ClinicNavbar from "@/component/clinic/Clinicnavbar";
-export default function ClinicLayout({
+import { getClinicUser } from "@/utils/getClinicUser";
+import { privatePage } from "@/utils/seo";
+import { redirect } from "next/navigation";
+
+export const metadata = privatePage("Clinic");
+
+export default async function ClinicLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  if (!(await getClinicUser())) {
+    redirect("/login");
+  }
+
   return (
-    <div className="flex flex-col">
-      <div className="bg-white border-r">
-        <ClinicNavbar />
-      </div>
-      <div>{children}</div>
-    </div>
+    <>
+      <ClinicNavbar />
+      {children}
+    </>
   );
 }
     

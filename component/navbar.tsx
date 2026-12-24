@@ -1,21 +1,33 @@
 "use client";
 
-import { usePathname } from "next/navigation";
+import NavPill, { NAV_ACTION, NAV_LOGOUT } from "@/component/NavPill";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
-export function Navbar() {
+export function Navbar({
+  initialRole,
+}: {
+  /** The logged-in user's role, or null for visitors */
+  initialRole: string | null;
+}) {
   const router = useRouter();
-  const pathname = usePathname();
-  const isActive = (path: string) => pathname.includes(path);
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [role, setRole] = useState(initialRole);
+  const isPatient = role === "PATIENT";
+  // Patients have their own welcome page
+  const homePath = isPatient ? "/user" : "/";
+
+  // The page may have been kept from before a login or logout, so check again
   useEffect(() => {
     const checkAuth = async () => {
-      const res = await fetch("/api/me");
-      const data = await res.json();
-      setIsLoggedIn(data.loggedIn);
+      try {
+        const res = await fetch("/api/me");
+        const data = await res.json();
+        setRole(data.role);
+      } catch (error) {
+        console.error("Could not check the login:", error);
+      }
     };
 
     checkAuth();
@@ -23,84 +35,44 @@ export function Navbar() {
 
   const handleLogout = async () => {
     try {
-      await fetch("/api/logout", {
-        method: "POST",
-      });
-      setIsLoggedIn(false);
-      toast.success("Logout Successfull!");
-      router.push("/user"); // redirect
-    } catch (error) {
-      toast.error("Login Failed!");
-      console.log("Logout failed");
+      await fetch("/api/logout", { method: "POST" });
+      setRole(null);
+      toast.success("Logged out");
+      router.push("/");
+    } catch {
+      toast.error("Could not log out. Please try again.");
     }
   };
-  return (
-    <>
-      <div className="flex flex-row gap-3 justify-between px-10 py-4 shadow-2xs">
-        <div className="text-2xl font-bold">
-          <h2>
-            Health<span className="text-blue-600">Queue</span>
-          </h2>
-        </div>
-        <ul className="flex flex-row gap-3 items-center font-bold ">
-          <Link
-            href="/user"
-            className={`hover:text-blue-800 ${
-              isActive("/user") ? "text-blue-600 font-bold" : ""
-            }`}
-          >
-            Home
-          </Link>
-          <Link
-            href="/appointment"
-            className={`hover:text-blue-800 ${
-              isActive("/appointment") ? "text-blue-600 font-bold" : ""
-            }`}
-          >
-            Appointment
-          </Link>
-          <Link
-            href="/history"
-            className={`hover:text-blue-800 ${
-              isActive("/history") ? "text-blue-600 font-bold" : ""
-            }`}
-          >
-            History
-          </Link>
-          <Link
-            href="/about"
-            className={`hover:text-blue-800 ${
-              isActive("/about") ? "text-blue-600 font-bold" : ""
-            }`}
-          >
-            About
-          </Link>
-        </ul>
-        <div className="flex  gap-4">
-          {isLoggedIn ? (
-            <button
-              className="px-4 py-2 bg-red-600 text-white rounded-md cursor-pointer"
-              onClick={handleLogout}
-            >
-              Logout
-            </button>
-          ) : (
-            <>
-              <Link href="/login">
-                <button className="px-4 py-2 border border-blue-600 text-blue-600 rounded-md cursor-pointer">
-                  Login
-                </button>
-              </Link>
 
-              <Link href="/register">
-                <button className="px-4 py-2 bg-blue-600 text-white rounded-md cursor-pointer">
-                  Sign Up
-                </button>
-              </Link>
-            </>
-          )}
-        </div>
-      </div>
-    </>
+  const links = [
+    { href: homePath, label: "Home" },
+    { href: "/appointment", label: "Appointment" },
+    // About is for visitors who have not logged in
+    ...(role === null
+      ? [{ href: "/about", label: "About" }]
+      : [{ href: "/history", label: "History" }]),
+    ...(isPatient ? [{ href: "/profile", label: "Profile" }] : []),
+  ];
+
+  return (
+    <NavPill brand="Health" homeHref={homePath} links={links}>
+      {role !== null ? (
+        <button type="button" onClick={handleLogout} className={NAV_LOGOUT}>
+          Log out
+        </button>
+      ) : (
+        <>
+          <Link href="/login" className={NAV_ACTION}>
+            Login
+          </Link>
+          <Link
+            href="/register"
+            className="flex h-11 items-center rounded-full bg-blue-700 px-4 font-medium whitespace-nowrap text-white transition-colors hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 sm:px-5"
+          >
+            Sign up
+          </Link>
+        </>
+      )}
+    </NavPill>
   );
 }

@@ -9,9 +9,12 @@ export async function GET(req: NextRequest) {
     select: {
       doctorId: true,
       speciality: true,
+      fees: true,
       timeSlot: true,
       startTime: true,
       endTime: true,
+      workingDays: true,
+      daysOff: true,
       user: {
         select: {
           name: true,

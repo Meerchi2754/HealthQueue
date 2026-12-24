@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "create:clinic": "node --env-file=.env scripts/createClinic.ts",
     "generate:migration": "prisma migrate dev --name"
   },
   "dependencies": {

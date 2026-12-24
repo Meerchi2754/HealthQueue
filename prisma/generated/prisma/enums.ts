@@ -28,6 +28,14 @@ export const AppointmentStatus = {
 export type AppointmentStatus = (typeof AppointmentStatus)[keyof typeof AppointmentStatus]
 
 
+export const CancelledBy = {
+  PATIENT: 'PATIENT',
+  CLINIC: 'CLINIC'
+} as const
+
+export type CancelledBy = (typeof CancelledBy)[keyof typeof CancelledBy]
+
+
 export const Gender = {
   MALE: 'MALE',
   FEMALE: 'FEMALE',

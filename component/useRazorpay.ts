@@ -1,127 +1,102 @@
-import { Gender, PaymentMethod } from "@/prisma/generated/prisma/enums";
+import { Gender } from "@/prisma/generated/prisma/enums";
 
-export const useRazorpay = (): {
-  initiatePayment: (args: {
-    doctorId: number;
-    slotTime: string;
-    date: string;
-    patientId: number;
-    patientName: string;
-    gender: Gender;
-    fees: number;
-    currency: string;
-    paymentMethod: PaymentMethod;
-    onSuccess: () => void;
-    onFailure: () => void;
-  }) => Promise<void>;
-} => {
-  const loadScript = () =>
-    new Promise<boolean>((resolve) => {
-      if (document.getElementById("razorpay-script")) return resolve(true);
+type PaymentArgs = {
+  doctorId: number;
+  slotTime: string;
+  date: string;
+  patientName: string;
+  gender: Gender;
+  onBooked: () => void;
+  /** The payment went through but the slot was lost */
+  onRefund: () => void;
+  onError: (message: string) => void;
+};
 
-      const script = document.createElement("script");
-      script.id = "razorpay-script";
-      script.src = "https://checkout.razorpay.com/v1/checkout.js";
+const loadScript = () =>
+  new Promise<boolean>((resolve) => {
+    if ((window as any).Razorpay) return resolve(true);
 
-      script.onload = () => resolve(true);
-      script.onerror = () => resolve(false);
-      document.body.appendChild(script);
-    });
-
-  const initiatePayment = async ({
-    doctorId,
-    slotTime,
-    date,
-    patientId,
-    patientName,
-    gender,
-    fees,
-    currency,
-    paymentMethod,
-    onSuccess,
-    onFailure,
-  }: {
-    doctorId: number;
-    slotTime: string;
-    date: string;
-    patientId: number;
-    patientName: string;
-    fees: number;
-    currency: string;
-    gender: Gender;
-    paymentMethod: PaymentMethod;
-    onSuccess: () => void;
-    onFailure: () => void;
-  }) => {
-    const loaded = await loadScript();
-    if (!loaded) {
-      alert("Razorpay SDK failed to load");
-      return;
-    }
-
-    const res = await fetch("/api/payment/create-order", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        doctorId,
-        slotTime,
-        date,
-        patientId,
-        gender,
-        paymentMethod,
-        patientName,
-        fees,
-        currency,
-      }),
-    });
-
-    const { orderId } = await res.json();
-    const amount = fees;
-    const options = {
-      key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
-      amount,
-      currency,
-      order_id: orderId,
-      name: "HEALTHQUEUE",
-      description: "Appointment Center",
-
-      handler: async (response: any) => {
-        const verify = await fetch("/api/payment/verify", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            razorpayOrderId: response.razorpay_order_id,
-            razorpayPaymentId: response.razorpay_payment_id,
-            razorpaySignature: response.razorpay_signature,
-            doctorId,
-            slotTime,
-            date,
-            patientId,
-            patientName,
-            gender,
-            paymentMethod,
-            amount,
-            currency,
-          }),
-        });
-
-        const result = await verify.json();
-
-        result.success ? onSuccess() : onFailure();
-      },
-      modal: {
-        ondismiss: function () {
-          onFailure(); // 🔥 triggered when user closes Razorpay popup
-        },
-      },
-      theme: { color: "#6366f1" },
+    const script = document.createElement("script");
+    script.src = "https://checkout.razorpay.com/v1/checkout.js";
+    script.onload = () => resolve(true);
+    script.onerror = () => {
+      script.remove();
+      resolve(false);
     };
+    document.body.appendChild(script);
+  });
 
-    const rzp = new (window as any).Razorpay(options);
-    rzp.on("payment.failed", onFailure);
-    rzp.open();
+export const useRazorpay = () => {
+  const initiatePayment = async ({
+    onBooked,
+    onRefund,
+    onError,
+    ...booking
+  }: PaymentArgs) => {
+    try {
+      if (!(await loadScript())) {
+        onError("Could not load the payment window. Please try again.");
+        return;
+      }
+
+      // Reserves the slot and creates the order
+      const res = await fetch("/api/payment/create-order", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(booking),
+      });
+      const order = await res.json();
+      if (!res.ok) {
+        onError(order.error ?? "Could not start the payment.");
+        return;
+      }
+
+      const rzp = new (window as any).Razorpay({
+        key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
+        amount: order.amount,
+        currency: order.currency,
+        order_id: order.orderId,
+        prefill: order.prefill,
+        name: "HEALTHQUEUE",
+        description: "Appointment Center",
+        // Close the window before the reserved slot is released
+        timeout: Math.max(30, order.secondsLeft - 30),
+        handler: async (response: any) => {
+          try {
+            const verify = await fetch("/api/payment/verify", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                razorpayOrderId: response.razorpay_order_id,
+                razorpayPaymentId: response.razorpay_payment_id,
+                razorpaySignature: response.razorpay_signature,
+              }),
+            });
+            const data = await verify.json();
+            if (!verify.ok) throw new Error(data.error);
+            if (data.result === "refund") onRefund();
+            else onBooked();
+          } catch (error) {
+            console.error("Payment verification error:", error);
+            onError(
+              "Your payment went through, but we could not confirm the booking yet. Please don't pay again. Check your history in a few minutes.",
+            );
+          }
+        },
+        modal: {
+          // Razorpay lets the patient retry a failed payment in its own window
+          ondismiss: () =>
+            onError(
+              "The payment was not completed. Your time is held for a few more minutes, so you can try again.",
+            ),
+        },
+        theme: { color: "#1d4ed8" },
+      });
+      rzp.open();
+    } catch (error) {
+      console.error("Payment error:", error);
+      onError("Could not reach the server. Please try again.");
+    }
   };
 
   return { initiatePayment };

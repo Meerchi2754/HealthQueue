@@ -32,6 +32,7 @@ export type DoctorDetailsAvgAggregateOutputType = {
   fees: number | null
   startTime: number | null
   endTime: number | null
+  workingDays: number | null
 }
 
 export type DoctorDetailsSumAggregateOutputType = {
@@ -40,6 +41,7 @@ export type DoctorDetailsSumAggregateOutputType = {
   fees: number | null
   startTime: number | null
   endTime: number | null
+  workingDays: number[]
 }
 
 export type DoctorDetailsMinAggregateOutputType = {
@@ -74,6 +76,8 @@ export type DoctorDetailsCountAggregateOutputType = {
   startTime: number
   endTime: number
   isAvailable: number
+  workingDays: number
+  daysOff: number
   _all: number
 }
 
@@ -84,6 +88,7 @@ export type DoctorDetailsAvgAggregateInputType = {
   fees?: true
   startTime?: true
   endTime?: true
+  workingDays?: true
 }
 
 export type DoctorDetailsSumAggregateInputType = {
@@ -92,6 +97,7 @@ export type DoctorDetailsSumAggregateInputType = {
   fees?: true
   startTime?: true
   endTime?: true
+  workingDays?: true
 }
 
 export type DoctorDetailsMinAggregateInputType = {
@@ -126,6 +132,8 @@ export type DoctorDetailsCountAggregateInputType = {
   startTime?: true
   endTime?: true
   isAvailable?: true
+  workingDays?: true
+  daysOff?: true
   _all?: true
 }
 
@@ -225,6 +233,8 @@ export type DoctorDetailsGroupByOutputType = {
   startTime: number | null
   endTime: number | null
   isAvailable: boolean | null
+  workingDays: number[]
+  daysOff: string[]
   _count: DoctorDetailsCountAggregateOutputType | null
   _avg: DoctorDetailsAvgAggregateOutputType | null
   _sum: DoctorDetailsSumAggregateOutputType | null
@@ -260,6 +270,8 @@ export type DoctorDetailsWhereInput = {
   startTime?: Prisma.IntNullableFilter<"DoctorDetails"> | number | null
   endTime?: Prisma.IntNullableFilter<"DoctorDetails"> | number | null
   isAvailable?: Prisma.BoolNullableFilter<"DoctorDetails"> | boolean | null
+  workingDays?: Prisma.IntNullableListFilter<"DoctorDetails">
+  daysOff?: Prisma.StringNullableListFilter<"DoctorDetails">
   user?: Prisma.XOR<Prisma.UsersScalarRelationFilter, Prisma.UsersWhereInput>
 }
 
@@ -273,6 +285,8 @@ export type DoctorDetailsOrderByWithRelationInput = {
   startTime?: Prisma.SortOrderInput | Prisma.SortOrder
   endTime?: Prisma.SortOrderInput | Prisma.SortOrder
   isAvailable?: Prisma.SortOrderInput | Prisma.SortOrder
+  workingDays?: Prisma.SortOrder
+  daysOff?: Prisma.SortOrder
   user?: Prisma.UsersOrderByWithRelationInput
 }
 
@@ -289,6 +303,8 @@ export type DoctorDetailsWhereUniqueInput = Prisma.AtLeast<{
   startTime?: Prisma.IntNullableFilter<"DoctorDetails"> | number | null
   endTime?: Prisma.IntNullableFilter<"DoctorDetails"> | number | null
   isAvailable?: Prisma.BoolNullableFilter<"DoctorDetails"> | boolean | null
+  workingDays?: Prisma.IntNullableListFilter<"DoctorDetails">
+  daysOff?: Prisma.StringNullableListFilter<"DoctorDetails">
   user?: Prisma.XOR<Prisma.UsersScalarRelationFilter, Prisma.UsersWhereInput>
 }, "id" | "doctorId">
 
@@ -302,6 +318,8 @@ export type DoctorDetailsOrderByWithAggregationInput = {
   startTime?: Prisma.SortOrderInput | Prisma.SortOrder
   endTime?: Prisma.SortOrderInput | Prisma.SortOrder
   isAvailable?: Prisma.SortOrderInput | Prisma.SortOrder
+  workingDays?: Prisma.SortOrder
+  daysOff?: Prisma.SortOrder
   _count?: Prisma.DoctorDetailsCountOrderByAggregateInput
   _avg?: Prisma.DoctorDetailsAvgOrderByAggregateInput
   _max?: Prisma.DoctorDetailsMaxOrderByAggregateInput
@@ -322,6 +340,8 @@ export type DoctorDetailsScalarWhereWithAggregatesInput = {
   startTime?: Prisma.IntNullableWithAggregatesFilter<"DoctorDetails"> | number | null
   endTime?: Prisma.IntNullableWithAggregatesFilter<"DoctorDetails"> | number | null
   isAvailable?: Prisma.BoolNullableWithAggregatesFilter<"DoctorDetails"> | boolean | null
+  workingDays?: Prisma.IntNullableListFilter<"DoctorDetails">
+  daysOff?: Prisma.StringNullableListFilter<"DoctorDetails">
 }
 
 export type DoctorDetailsCreateInput = {
@@ -332,6 +352,8 @@ export type DoctorDetailsCreateInput = {
   startTime?: number | null
   endTime?: number | null
   isAvailable?: boolean | null
+  workingDays?: Prisma.DoctorDetailsCreateworkingDaysInput | number[]
+  daysOff?: Prisma.DoctorDetailsCreatedaysOffInput | string[]
   user: Prisma.UsersCreateNestedOneWithoutDoctorDetailsInput
 }
 
@@ -345,6 +367,8 @@ export type DoctorDetailsUncheckedCreateInput = {
   startTime?: number | null
   endTime?: number | null
   isAvailable?: boolean | null
+  workingDays?: Prisma.DoctorDetailsCreateworkingDaysInput | number[]
+  daysOff?: Prisma.DoctorDetailsCreatedaysOffInput | string[]
 }
 
 export type DoctorDetailsUpdateInput = {
@@ -355,6 +379,8 @@ export type DoctorDetailsUpdateInput = {
   startTime?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   endTime?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isAvailable?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  workingDays?: Prisma.DoctorDetailsUpdateworkingDaysInput | number[]
+  daysOff?: Prisma.DoctorDetailsUpdatedaysOffInput | string[]
   user?: Prisma.UsersUpdateOneRequiredWithoutDoctorDetailsNestedInput
 }
 
@@ -368,6 +394,8 @@ export type DoctorDetailsUncheckedUpdateInput = {
   startTime?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   endTime?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isAvailable?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  workingDays?: Prisma.DoctorDetailsUpdateworkingDaysInput | number[]
+  daysOff?: Prisma.DoctorDetailsUpdatedaysOffInput | string[]
 }
 
 export type DoctorDetailsCreateManyInput = {
@@ -380,6 +408,8 @@ export type DoctorDetailsCreateManyInput = {
   startTime?: number | null
   endTime?: number | null
   isAvailable?: boolean | null
+  workingDays?: Prisma.DoctorDetailsCreateworkingDaysInput | number[]
+  daysOff?: Prisma.DoctorDetailsCreatedaysOffInput | string[]
 }
 
 export type DoctorDetailsUpdateManyMutationInput = {
@@ -390,6 +420,8 @@ export type DoctorDetailsUpdateManyMutationInput = {
   startTime?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   endTime?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isAvailable?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  workingDays?: Prisma.DoctorDetailsUpdateworkingDaysInput | number[]
+  daysOff?: Prisma.DoctorDetailsUpdatedaysOffInput | string[]
 }
 
 export type DoctorDetailsUncheckedUpdateManyInput = {
@@ -402,6 +434,8 @@ export type DoctorDetailsUncheckedUpdateManyInput = {
   startTime?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   endTime?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isAvailable?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  workingDays?: Prisma.DoctorDetailsUpdateworkingDaysInput | number[]
+  daysOff?: Prisma.DoctorDetailsUpdatedaysOffInput | string[]
 }
 
 export type DoctorDetailsNullableScalarRelationFilter = {
@@ -417,6 +451,14 @@ export type StringNullableListFilter<$PrismaModel = never> = {
   isEmpty?: boolean
 }
 
+export type IntNullableListFilter<$PrismaModel = never> = {
+  equals?: number[] | Prisma.ListIntFieldRefInput<$PrismaModel> | null
+  has?: number | Prisma.IntFieldRefInput<$PrismaModel> | null
+  hasEvery?: number[] | Prisma.ListIntFieldRefInput<$PrismaModel>
+  hasSome?: number[] | Prisma.ListIntFieldRefInput<$PrismaModel>
+  isEmpty?: boolean
+}
+
 export type DoctorDetailsCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   doctorId?: Prisma.SortOrder
@@ -427,6 +469,8 @@ export type DoctorDetailsCountOrderByAggregateInput = {
   startTime?: Prisma.SortOrder
   endTime?: Prisma.SortOrder
   isAvailable?: Prisma.SortOrder
+  workingDays?: Prisma.SortOrder
+  daysOff?: Prisma.SortOrder
 }
 
 export type DoctorDetailsAvgOrderByAggregateInput = {
@@ -435,6 +479,7 @@ export type DoctorDetailsAvgOrderByAggregateInput = {
   fees?: Prisma.SortOrder
   startTime?: Prisma.SortOrder
   endTime?: Prisma.SortOrder
+  workingDays?: Prisma.SortOrder
 }
 
 export type DoctorDetailsMaxOrderByAggregateInput = {
@@ -465,6 +510,7 @@ export type DoctorDetailsSumOrderByAggregateInput = {
   fees?: Prisma.SortOrder
   startTime?: Prisma.SortOrder
   endTime?: Prisma.SortOrder
+  workingDays?: Prisma.SortOrder
 }
 
 export type DoctorDetailsCreateNestedOneWithoutUserInput = {
@@ -503,6 +549,14 @@ export type DoctorDetailsCreatedegreeInput = {
   set: string[]
 }
 
+export type DoctorDetailsCreateworkingDaysInput = {
+  set: number[]
+}
+
+export type DoctorDetailsCreatedaysOffInput = {
+  set: string[]
+}
+
 export type NullableIntFieldUpdateOperationsInput = {
   set?: number | null
   increment?: number
@@ -520,6 +574,16 @@ export type NullableBoolFieldUpdateOperationsInput = {
   set?: boolean | null
 }
 
+export type DoctorDetailsUpdateworkingDaysInput = {
+  set?: number[]
+  push?: number | number[]
+}
+
+export type DoctorDetailsUpdatedaysOffInput = {
+  set?: string[]
+  push?: string | string[]
+}
+
 export type DoctorDetailsCreateWithoutUserInput = {
   speciality?: string | null
   fees?: number | null
@@ -528,6 +592,8 @@ export type DoctorDetailsCreateWithoutUserInput = {
   startTime?: number | null
   endTime?: number | null
   isAvailable?: boolean | null
+  workingDays?: Prisma.DoctorDetailsCreateworkingDaysInput | number[]
+  daysOff?: Prisma.DoctorDetailsCreatedaysOffInput | string[]
 }
 
 export type DoctorDetailsUncheckedCreateWithoutUserInput = {
@@ -539,6 +605,8 @@ export type DoctorDetailsUncheckedCreateWithoutUserInput = {
   startTime?: number | null
   endTime?: number | null
   isAvailable?: boolean | null
+  workingDays?: Prisma.DoctorDetailsCreateworkingDaysInput | number[]
+  daysOff?: Prisma.DoctorDetailsCreatedaysOffInput | string[]
 }
 
 export type DoctorDetailsCreateOrConnectWithoutUserInput = {
@@ -565,6 +633,8 @@ export type DoctorDetailsUpdateWithoutUserInput = {
   startTime?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   endTime?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isAvailable?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  workingDays?: Prisma.DoctorDetailsUpdateworkingDaysInput | number[]
+  daysOff?: Prisma.DoctorDetailsUpdatedaysOffInput | string[]
 }
 
 export type DoctorDetailsUncheckedUpdateWithoutUserInput = {
@@ -576,6 +646,8 @@ export type DoctorDetailsUncheckedUpdateWithoutUserInput = {
   startTime?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   endTime?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isAvailable?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  workingDays?: Prisma.DoctorDetailsUpdateworkingDaysInput | number[]
+  daysOff?: Prisma.DoctorDetailsUpdatedaysOffInput | string[]
 }
 
 
@@ -590,6 +662,8 @@ export type DoctorDetailsSelect<ExtArgs extends runtime.Types.Extensions.Interna
   startTime?: boolean
   endTime?: boolean
   isAvailable?: boolean
+  workingDays?: boolean
+  daysOff?: boolean
   user?: boolean | Prisma.UsersDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["doctorDetails"]>
 
@@ -603,6 +677,8 @@ export type DoctorDetailsSelectCreateManyAndReturn<ExtArgs extends runtime.Types
   startTime?: boolean
   endTime?: boolean
   isAvailable?: boolean
+  workingDays?: boolean
+  daysOff?: boolean
   user?: boolean | Prisma.UsersDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["doctorDetails"]>
 
@@ -616,6 +692,8 @@ export type DoctorDetailsSelectUpdateManyAndReturn<ExtArgs extends runtime.Types
   startTime?: boolean
   endTime?: boolean
   isAvailable?: boolean
+  workingDays?: boolean
+  daysOff?: boolean
   user?: boolean | Prisma.UsersDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["doctorDetails"]>
 
@@ -629,9 +707,11 @@ export type DoctorDetailsSelectScalar = {
   startTime?: boolean
   endTime?: boolean
   isAvailable?: boolean
+  workingDays?: boolean
+  daysOff?: boolean
 }
 
-export type DoctorDetailsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "doctorId" | "speciality" | "fees" | "degree" | "timeSlot" | "startTime" | "endTime" | "isAvailable", ExtArgs["result"]["doctorDetails"]>
+export type DoctorDetailsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "doctorId" | "speciality" | "fees" | "degree" | "timeSlot" | "startTime" | "endTime" | "isAvailable" | "workingDays" | "daysOff", ExtArgs["result"]["doctorDetails"]>
 export type DoctorDetailsInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UsersDefaultArgs<ExtArgs>
 }
@@ -657,6 +737,14 @@ export type $DoctorDetailsPayload<ExtArgs extends runtime.Types.Extensions.Inter
     startTime: number | null
     endTime: number | null
     isAvailable: boolean | null
+    /**
+     * Days of the week with bookings. 0 is Sunday
+     */
+    workingDays: number[]
+    /**
+     * Single dates without bookings, as YYYY-MM-DD
+     */
+    daysOff: string[]
   }, ExtArgs["result"]["doctorDetails"]>
   composites: {}
 }
@@ -1090,6 +1178,8 @@ export interface DoctorDetailsFieldRefs {
   readonly startTime: Prisma.FieldRef<"DoctorDetails", 'Int'>
   readonly endTime: Prisma.FieldRef<"DoctorDetails", 'Int'>
   readonly isAvailable: Prisma.FieldRef<"DoctorDetails", 'Boolean'>
+  readonly workingDays: Prisma.FieldRef<"DoctorDetails", 'Int[]'>
+  readonly daysOff: Prisma.FieldRef<"DoctorDetails", 'String[]'>
 }
     
 

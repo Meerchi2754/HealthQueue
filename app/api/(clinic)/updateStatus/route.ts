@@ -1,22 +1,39 @@
+import { AppointmentStatus } from "@/prisma/generated/prisma/enums";
+import { bookingErrorResponse, isUniqueConflict } from "@/utils/bookingError";
+import { getClinicUser } from "@/utils/getClinicUser";
 import { updateStatus } from "@/services/clinic/updateStatus";
 import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
+
+const statusSchema = z.object({
+  id: z.number().int().positive(),
+  status: z.enum(AppointmentStatus),
+});
 
 export async function POST(req: NextRequest) {
-  try {
-    const body = await req.json();
-    const { id, status } = body;
+  if (!(await getClinicUser())) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
 
+  const parsed = statusSchema.safeParse(await req.json().catch(() => null));
+  if (!parsed.success) {
+    return NextResponse.json({ error: "Invalid request" }, { status: 400 });
+  }
+
+  try {
     //Update APPOINTMENT STATUS:
-    const res = await updateStatus(id, status);
-    if (!res) {
+    await updateStatus(parsed.data.id, parsed.data.status);
+    return NextResponse.json({ success: true }, { status: 200 });
+  } catch (error) {
+    if (isUniqueConflict(error)) {
       return NextResponse.json(
-        { message: "Appointment Status Not Updated" },
-        { status: 400 },
+        { error: "Another appointment now has this time." },
+        { status: 409 },
       );
     }
-
-    return NextResponse.json({ success: true, data: res }, { status: 200 });
-  } catch (error) {
-    return NextResponse.json({ error: error }, { status: 400 });
+    return bookingErrorResponse(
+      error,
+      "Could not update the status. Please try again.",
+    );
   }
 }

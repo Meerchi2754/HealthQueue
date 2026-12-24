@@ -1,223 +1,442 @@
 "use client";
 
-import { ClinicAppointment } from "@/types";
+import ListCell from "@/component/clinic/ListCell";
 import Revenue from "@/component/clinic/Revenue";
-import { useEffect, useState } from "react";
-import { AppointmentStatus } from "@/prisma/generated/prisma/enums";
-import { useRouter } from "next/navigation";
+import StatTile from "@/component/clinic/StatTile";
+import Dropdown from "@/component/Dropdown";
+import Loading from "@/component/loading";
+import {
+  AppointmentStatus,
+  PaymentStatus,
+} from "@/prisma/generated/prisma/enums";
+import { ClinicAppointment } from "@/types";
+import { clinicToday } from "@/utils/clinicTime";
+import { formatDate } from "@/utils/formatDate";
+import { readPaymentIds } from "@/utils/paymentIds";
+import { slotText } from "@/utils/slotText";
+import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 
-export default function HomePage() {
-  const router = useRouter();
-  const [today, setToday] = useState("");
-  const [loading, setLoading] = useState(true);
-  const [appointment, setAppointment] = useState<ClinicAppointment[]>([]);
-  useEffect(() => {
-    setToday(new Date().toISOString().split("T")[0]);
-    
-    const getAllappointment = async () => {
-      try {
-        const response = await fetch("/api/getAllAppointment");
-        const data = await response.json();
-        setAppointment(data.data);
-      } catch (error) {
-        console.log(error);
-      } finally {
-        setLoading(false);
-      }
-    };
+const COLUMNS =
+  "lg:grid lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1.4fr)_minmax(0,1.3fr)_9.5rem_minmax(0,1fr)_6.5rem] lg:items-center lg:gap-6";
 
-    getAllappointment();
+const STATUS_STYLE: Record<AppointmentStatus, string> = {
+  CONFIRMED: "border-green-300 bg-green-100 text-green-800",
+  PENDING: "border-amber-300 bg-amber-100 text-amber-900",
+  REJECTED: "border-red-300 bg-red-100 text-red-800",
+};
+
+const PAYMENT_LABEL: Record<PaymentStatus, { text: string; style: string }> = {
+  PAID: { text: "Paid", style: "text-green-800" },
+  CREATED: { text: "Unpaid", style: "text-amber-800" },
+  FAILED: { text: "Failed", style: "text-red-700" },
+};
+
+const METHOD_LABEL = { online: "Online", cash: "Cash", other: "Other" };
+
+/** Opens the payment in the Razorpay dashboard, where refunds are made. */
+function PaymentLink({ id }: { id: string }) {
+  return (
+    <a
+      href={`https://dashboard.razorpay.com/app/payments/${id}`}
+      target="_blank"
+      rel="noreferrer"
+      aria-label={`Open payment ${id} in Razorpay`}
+      className="block text-xs break-all text-blue-700 underline-offset-4 hover:underline"
+    >
+      {id}
+    </a>
+  );
+}
+
+type View = "upcoming" | "pending" | "refunds" | "all";
+
+// Until it is paid, an online booking can only be cancelled
+const isUnpaidOnline = (a: ClinicAppointment) =>
+  a.paymentMethod === "online" && a.paymentStatus !== "PAID";
+
+const isRefundDue = (a: ClinicAppointment) =>
+  a.status === "REJECTED" && a.paymentStatus === "PAID" && !a.refundedAt;
+
+/** Second payments for the same booking that were not returned yet */
+const extraDue = (a: ClinicAppointment) =>
+  readPaymentIds(a.payment?.razorpayPaymentId).extra.filter((p) => !p.refunded);
+
+const amountText = (a: ClinicAppointment) => {
+  const paise = a.payment?.amount ?? a.cashAmount;
+  return paise == null ? null : `₹${(paise / 100).toLocaleString("en-IN")}`;
+};
+
+function paymentLabel(a: ClinicAppointment) {
+  if (a.refundedAt) return { text: "Refunded", style: "text-slate-700" };
+  if (isRefundDue(a)) return { text: "Refund due", style: "text-red-700" };
+  return PAYMENT_LABEL[a.paymentStatus];
+}
+
+export default function HomePage() {
+  const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
+  const [today, setToday] = useState("");
+  const [appointments, setAppointments] = useState<ClinicAppointment[]>([]);
+  const [view, setView] = useState<View>("upcoming");
+  const [search, setSearch] = useState("");
+  const [savingId, setSavingId] = useState<number | null>(null);
+  // Changing the key makes the revenue tile load again
+  const [revenueKey, setRevenueKey] = useState(0);
+
+  const loadAppointments = useCallback(async () => {
+    try {
+      const response = await fetch("/api/getAllAppointment");
+      if (!response.ok) throw new Error("Request failed");
+      const data = await response.json();
+      setAppointments(data.data);
+      setToday(clinicToday());
+      setFailed(false);
+    } catch (error) {
+      console.log(error);
+      setFailed(true);
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
-  const updateStatus = async (id: number, status: string) => {
+  useEffect(() => {
+    loadAppointments();
+  }, [loadAppointments]);
+
+  const save = async (
+    id: number,
+    url: string,
+    body: object,
+    success: string,
+  ) => {
+    setSavingId(id);
     try {
-      const res = await fetch("/api/updateStatus", {
+      const res = await fetch(url, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({
-          id,
-          status,
-        }),
+        body: JSON.stringify(body),
       });
-      if (!res.ok) throw new Error("Failed");
-
-      // ✅ Update UI instantly
-      setAppointment((prev) =>
-        prev.map((a) => (a.id === id ? { ...a, status: status as AppointmentStatus } : a)),
-      );
-      toast.success("Appointment Status Updated");
-      router.refresh();
+      if (res.ok) {
+        toast.success(success);
+      } else {
+        const data = await res.json();
+        toast.error(data.error);
+      }
+      // Also after a refusal: the patient may have changed the booking
+      await loadAppointments();
+      setRevenueKey((key) => key + 1);
     } catch (error) {
-      console.log("Failed to Update Status.");
-      toast.error("Appointment Status Not Updated");
       console.log(error);
+      toast.error("Could not save the change. Please try again.");
+    } finally {
+      setSavingId(null);
     }
   };
 
-  const markCashAsPaid = async (id: number) => {
-    try {
-      const res = await fetch("/api/markCashPaid", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          appointmentId: id,
-        }),
-      });
+  const updateStatus = (id: number, status: AppointmentStatus) =>
+    save(
+      id,
+      "/api/updateStatus",
+      { id, status },
+      "Appointment status updated",
+    );
 
-      const data = await res.json();
+  const markCashAsPaid = (id: number) =>
+    save(id, "/api/markCashPaid", { id }, "Cash payment recorded");
 
-      if (!res.ok) throw new Error(data.error || "Failed to mark as paid");
+  const markRefunded = (a: ClinicAppointment) => {
+    const amount = amountText(a);
+    if (
+      window.confirm(
+        `Have you already returned ${amount ?? "the money"} to ${a.patientName}? This only records the refund. It cannot be undone.`,
+      )
+    ) {
+      save(a.id, "/api/markRefunded", { id: a.id }, "Refund recorded");
+    }
+  };
 
-      // ✅ Update UI instantly
-      setAppointment((prev) =>
-        prev.map((a) => (a.id === id ? { ...a, paymentStatus: "PAID" } : a)),
+  const markExtraRefunded = (a: ClinicAppointment, paymentId: string) => {
+    if (
+      window.confirm(
+        `Have you already returned the second payment ${paymentId} (${amountText(a)}) to ${a.patientName}? This only records the refund. It cannot be undone.`,
+      )
+    ) {
+      save(
+        a.id,
+        "/api/markRefunded",
+        { id: a.id, extraPaymentId: paymentId },
+        "Refund recorded",
       );
-      toast.success("Cash payment confirmed");
-      router.refresh();
-    } catch (error) {
-      console.log("Failed to mark as paid:", error);
-      const errorMessage = error instanceof Error ? error.message : "Failed to confirm payment";
-      toast.error(errorMessage);
     }
   };
 
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case "CONFIRMED":
-        return "bg-green-100 text-green-700";
-      case "PENDING":
-        return "bg-yellow-100 text-yellow-700";
-      case "REJECTED":
-        return "bg-red-100 text-red-700";
-      default:
-        return "bg-gray-100";
-    }
+  const inView: Record<View, ClinicAppointment[]> = {
+    upcoming: appointments.filter((a) => a.date >= today),
+    pending: appointments.filter(
+      (a) => a.status === "PENDING" && !isUnpaidOnline(a),
+    ),
+    refunds: appointments.filter(
+      (a) => isRefundDue(a) || extraDue(a).length > 0,
+    ),
+    all: appointments,
   };
+  const views: { id: View; label: string }[] = [
+    { id: "upcoming", label: "Upcoming" },
+    { id: "pending", label: "To confirm" },
+    { id: "refunds", label: "Refunds due" },
+    { id: "all", label: "All" },
+  ];
+  const todayCount = appointments.filter(
+    (a) => a.date === today && a.status !== "REJECTED",
+  ).length;
 
-  const getPaymentStatusColor = (status: string) => {
-    switch (status) {
-      case "PAID":
-        return "bg-green-100 text-green-700";
-      case "CREATED":
-        return "bg-yellow-100 text-yellow-700";
-      case "FAILED":
-        return "bg-red-100 text-red-700";
-      default:
-        return "bg-gray-100";
-    }
-  };
+  const query = search.trim().toLowerCase();
+  const visible = inView[view]
+    .filter((a) =>
+      [a.patientName, a.doctor.name].some((value) =>
+        value.toLowerCase().includes(query),
+      ),
+    )
+    // Slot times are text such as "9:00 - 10:00", so compare the hour as a number
+    .sort(
+      (a, b) =>
+        a.date.localeCompare(b.date) ||
+        parseInt(a.slotTime, 10) - parseInt(b.slotTime, 10),
+    );
+
+  const emptyMessage = query
+    ? `No appointments match “${search.trim()}”.`
+    : {
+        upcoming: "No upcoming appointments.",
+        pending: "Nothing is waiting to be confirmed.",
+        refunds: "No refunds are due.",
+        all: "No appointments yet. New bookings will show up here.",
+      }[view];
 
   return (
-    <>
-      <div className="flex flex-row gap-3 p-6 justify-center">
-        <div>
-          <Revenue />
+    <main className="mx-auto max-w-6xl px-4 py-10 text-slate-900 sm:px-6">
+      <h1 className="mb-6 text-3xl font-bold tracking-tight">Dashboard</h1>
+
+      {loading && <Loading />}
+
+      {!loading && failed && (
+        <div className="rounded-2xl border border-slate-200 bg-white px-6 py-14 text-center">
+          <p className="text-lg font-medium">Could not load the appointments</p>
+          <button
+            type="button"
+            onClick={() => {
+              setLoading(true);
+              loadAppointments();
+            }}
+            className="mt-4 h-11 cursor-pointer rounded-xl border border-slate-300 px-5 font-medium hover:bg-slate-50"
+          >
+            Try again
+          </button>
         </div>
-        <div className="bg-white shadow rounded-lg p-10">
-          <h1 className="text-2xl ">Appointment Count:</h1>
-          {!loading && (
-            <p className="text-2xl font-bold text-blue-700">
-              {appointment.length}
-            </p>
-          )}
-        </div>
-      </div>
-
-      <div className="flex  gap-4 px-6 py-4 mb-2 ">
-        <h2 className="text-2xl  font-semibold uppercase text-blue-600">
-          Clinic Appointments
-        </h2>
-      </div>
-      {loading ? (
-        <div className="flex justify-center py-20">
-          <div className="animate-spin h-10 w-10 rounded-full border-4 border-slate-200 border-t-blue-600"></div>
-        </div>
-      ) : (
-        <table className="w-full text-sm">
-          <thead className="bg-slate-100 text-slate-600 uppercase text-xs">
-            <tr>
-              <th className="px-6 py-3">#</th>
-              <th className="px-6 py-3">Patient Name</th>
-              <th className="px-6 py-3">Doctor</th>
-              <th className="px-6 py-3">Slot Time</th>
-              <th className="px-6 py-3">Date</th>
-              <th className="px-6 py-3">Status</th>
-              <th className="px-6 py-3">Payment Method</th>
-              <th className="px-6 py-3">Payment Status</th>
-              <th className="px-6 py-3">Action</th>
-            </tr>
-          </thead>
-
-          <tbody className="divide-y">
-            {appointment.map((ap, index) => (
-              <tr key={ap.id} className="hover:bg-slate-50 transition">
-                <td className="px-6 py-4 font-medium">{index + 1}</td>
-
-                <td className="px-6 py-4"> {ap.patientName}</td>
-
-                <td className="px-6 py-4">Dr. {ap.doctor.name}</td>
-
-                <td className="px-6 py-4">{ap.slotTime}</td>
-
-                <td className="px-6 py-4">{ap.date}</td>
-
-                <td className="px-6 py-4">
-                  <select
-                    value={ap.status}
-                    className={`px-2 py-1 border rounded-md text-sm ${getStatusColor(
-                      ap.status,
-                    )}`}
-                    onChange={(e) => updateStatus(ap.id, e.target.value)}
-                  >
-                    <option value={AppointmentStatus.PENDING}>PENDING</option>
-                    <option value={AppointmentStatus.CONFIRMED}>
-                      CONFIRMED
-                    </option>
-                    <option value={AppointmentStatus.REJECTED}>
-                      CANCELLED
-                    </option>
-                  </select>
-                </td>
-
-                <td className="px-6 py-4">
-                  <span className="px-3 py-1 rounded-full text-xs font-medium uppercase">
-                    {ap.paymentMethod}
-                  </span>
-                </td>
-
-                <td className="px-6 py-4">
-                  <span
-                    className={`px-3 py-1 rounded-full text-xs font-medium ${getPaymentStatusColor(
-                      ap.paymentStatus,
-                    )}`}
-                  >
-                    {ap.paymentStatus}
-                  </span>
-                </td>
-
-                <td className="px-6 py-4">
-                  {ap.paymentMethod === "cash" &&
-                  ap.paymentStatus !== "PAID" ? (
-                    <button
-                      onClick={() => markCashAsPaid(ap.id)}
-                      className="px-3 py-1 bg-green-600 text-white text-xs rounded-md hover:bg-green-700 transition"
-                    >
-                      Mark Paid
-                    </button>
-                  ) : (
-                    <span className="text-gray-400 text-xs">-</span>
-                  )}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
       )}
-    </>
+
+      {!loading && !failed && (
+        <>
+          {/* The 1px gaps show the background as divider lines */}
+          <div className="mb-10 grid grid-cols-1 gap-px overflow-hidden rounded-2xl border border-slate-200 bg-slate-200 sm:grid-cols-2 lg:grid-cols-4">
+            <StatTile label="Today" value={todayCount} />
+            <StatTile label="To confirm" value={inView.pending.length} />
+            <StatTile label="All appointments" value={appointments.length} />
+            <Revenue key={revenueKey} />
+          </div>
+
+          <h2 className="mb-4 text-xl font-bold">Appointments</h2>
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap gap-1 rounded-xl bg-slate-100 p-1">
+              {views.map(({ id, label }) => (
+                <button
+                  key={id}
+                  type="button"
+                  aria-pressed={view === id}
+                  onClick={() => setView(id)}
+                  className={`h-9 cursor-pointer rounded-lg px-3 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-blue-700 sm:px-4 ${
+                    view === id
+                      ? "bg-white text-blue-800 shadow-sm"
+                      : "text-slate-700 hover:text-slate-900"
+                  }`}
+                >
+                  {label}{" "}
+                  <span className="tabular-nums">{inView[id].length}</span>
+                </button>
+              ))}
+            </div>
+            <input
+              type="search"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              aria-label="Search appointments"
+              placeholder="Search by patient or doctor"
+              className="h-11 w-full rounded-xl border border-slate-300 bg-white px-4 placeholder:text-slate-500 focus:border-blue-700 focus:ring-4 focus:ring-blue-100 focus:outline-none sm:max-w-xs"
+            />
+          </div>
+
+          {/* Nothing is cut off here, so the status list can open past the edge */}
+          <div className="rounded-2xl border border-slate-200 bg-white">
+            <div
+              aria-hidden="true"
+              className={`hidden rounded-t-2xl border-b border-slate-200 bg-slate-50 px-6 py-3 text-sm font-medium text-slate-600 ${COLUMNS}`}
+            >
+              <span>Patient</span>
+              <span>Doctor</span>
+              <span>Date and time</span>
+              <span>Status</span>
+              <span>Payment</span>
+              <span />
+            </div>
+
+            <ul className="divide-y divide-slate-200">
+              {visible.map((a) => {
+                const payment = paymentLabel(a);
+                const amount = amountText(a);
+                const paymentId = readPaymentIds(
+                  a.payment?.razorpayPaymentId,
+                ).main;
+                const secondPayments = extraDue(a);
+                const canMarkPaid =
+                  a.paymentMethod === "cash" &&
+                  a.paymentStatus !== "PAID" &&
+                  a.status !== "REJECTED";
+                return (
+                  <li
+                    key={a.id}
+                    className={`flex flex-col gap-3 px-6 py-5 transition-colors last:rounded-b-2xl hover:bg-slate-50 max-lg:first:rounded-t-2xl lg:py-4 ${COLUMNS}`}
+                  >
+                    <ListCell label="Patient">
+                      <p className="truncate font-medium">{a.patientName}</p>
+                      {a.patient.phonenumber && (
+                        <a
+                          href={`tel:${a.patient.phonenumber.replace(/[^+\d]/g, "")}`}
+                          className="text-sm text-blue-700 underline-offset-4 hover:underline"
+                        >
+                          {a.patient.phonenumber}
+                        </a>
+                      )}
+                    </ListCell>
+
+                    <ListCell label="Doctor">
+                      <p className="truncate">Dr. {a.doctor.name}</p>
+                    </ListCell>
+
+                    <ListCell label="Date and time">
+                      <p>{a.date === today ? "Today" : formatDate(a.date)}</p>
+                      <p className="text-sm text-slate-600 tabular-nums">
+                        {slotText(a.slotTime)}
+                      </p>
+                    </ListCell>
+
+                    <ListCell label="Status">
+                      <Dropdown
+                        label={`Status for ${a.patientName}`}
+                        options={[
+                          {
+                            value: AppointmentStatus.PENDING,
+                            label: "Pending",
+                            disabled: isUnpaidOnline(a),
+                          },
+                          {
+                            value: AppointmentStatus.CONFIRMED,
+                            label: "Confirmed",
+                            disabled: isUnpaidOnline(a),
+                          },
+                          {
+                            value: AppointmentStatus.REJECTED,
+                            label: "Cancelled",
+                          },
+                        ]}
+                        value={a.status}
+                        disabled={savingId === a.id || a.refundedAt !== null}
+                        onChange={(status) =>
+                          updateStatus(a.id, status as AppointmentStatus)
+                        }
+                        className="ml-auto w-36 lg:ml-0"
+                        buttonClassName={`h-9 w-full rounded-lg border px-3 text-sm font-medium focus-visible:outline-2 focus-visible:outline-blue-700 disabled:cursor-not-allowed disabled:opacity-60 ${STATUS_STYLE[a.status]}`}
+                        panelClassName="right-0 w-44 lg:right-auto lg:left-0"
+                      />
+                      {a.status === "REJECTED" && a.cancelledBy && (
+                        <p className="mt-1 text-sm text-slate-600">
+                          {a.cancelledBy === "PATIENT"
+                            ? "By the patient"
+                            : "By the clinic"}
+                        </p>
+                      )}
+                    </ListCell>
+
+                    <ListCell label="Payment">
+                      <p className={`font-medium ${payment.style}`}>
+                        {payment.text}
+                      </p>
+                      <p className="text-sm text-slate-600">
+                        {amount && `${amount} `}
+                        {METHOD_LABEL[a.paymentMethod]}
+                      </p>
+                      {paymentId && <PaymentLink id={paymentId} />}
+                      {secondPayments.map((p) => (
+                        <div key={p.id} className="mt-1">
+                          <p className="text-sm font-medium text-red-700">
+                            Paid twice, refund this one
+                          </p>
+                          <PaymentLink id={p.id} />
+                        </div>
+                      ))}
+                    </ListCell>
+
+                    <div className="flex flex-col gap-2 empty:hidden">
+                      {canMarkPaid && (
+                        <button
+                          type="button"
+                          disabled={savingId === a.id}
+                          onClick={() => markCashAsPaid(a.id)}
+                          aria-label={`Mark ${a.patientName}'s cash payment as paid`}
+                          className="h-10 cursor-pointer rounded-lg border border-slate-300 text-sm font-medium text-blue-700 transition-colors hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-blue-700 disabled:cursor-wait disabled:opacity-60"
+                        >
+                          Mark paid
+                        </button>
+                      )}
+                      {isRefundDue(a) && (
+                        <button
+                          type="button"
+                          disabled={savingId === a.id}
+                          onClick={() => markRefunded(a)}
+                          aria-label={`Record the refund to ${a.patientName}`}
+                          className="h-10 cursor-pointer rounded-lg border border-slate-300 text-sm font-medium text-blue-700 transition-colors hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-blue-700 disabled:cursor-wait disabled:opacity-60"
+                        >
+                          Refunded
+                        </button>
+                      )}
+                      {secondPayments.map((p) => (
+                        <button
+                          key={p.id}
+                          type="button"
+                          disabled={savingId === a.id}
+                          onClick={() => markExtraRefunded(a, p.id)}
+                          aria-label={`Record the refund of ${a.patientName}'s second payment`}
+                          className="h-10 cursor-pointer rounded-lg border border-slate-300 text-sm font-medium text-blue-700 transition-colors hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-blue-700 disabled:cursor-wait disabled:opacity-60"
+                        >
+                          2nd refunded
+                        </button>
+                      ))}
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+
+            {visible.length === 0 && (
+              <p className="px-6 py-14 text-center text-slate-600">
+                {emptyMessage}
+              </p>
+            )}
+          </div>
+        </>
+      )}
+    </main>
   );
 }

@@ -1,0 +1,124 @@
+/* A breeze blows through the picture from left to right.
+   --u is one unit of the drawing, which is 1400 by 880 and covers the screen */
+.scene {
+  --u: max(100vw / 1400, 100svh / 880);
+  position: absolute;
+  inset: 0;
+  z-index: -10;
+  overflow: hidden;
+  background: linear-gradient(#9cc3dc, #b3cdea 55%, #d3d3f0);
+}
+
+/* Two copies side by side: after moving by one copy, it starts over unseen */
+.bank {
+  position: absolute;
+  bottom: 0;
+  left: calc(var(--u) * -1400);
+  width: calc(var(--u) * 2800);
+  background-repeat: repeat-x;
+  background-size: calc(var(--u) * 1400) 100%;
+  animation: drift linear infinite;
+}
+
+.bankBack {
+  height: calc(var(--u) * 520);
+  animation-duration: 150s;
+}
+
+.bankFront {
+  height: calc(var(--u) * 580);
+  animation-duration: 90s;
+}
+
+.mist {
+  position: absolute;
+  inset: 60% 0 0;
+  background: linear-gradient(rgb(227 210 238 / 0), rgb(220 203 236 / 0.85));
+}
+
+.cloud {
+  position: absolute;
+  right: 100%;
+  aspect-ratio: 320 / 140;
+  background-size: 100% 100%;
+  animation: cross linear infinite;
+}
+
+/* The drawing reaches past the corner, so a leaning flower shows no cut edge */
+.flower {
+  position: absolute;
+  right: calc(var(--u) * -104);
+  bottom: calc(var(--u) * -52);
+  width: calc(var(--u) * 611);
+  height: calc(var(--u) * 624);
+  background-size: 100% 100%;
+  animation: lean ease-in-out infinite alternate;
+}
+
+.petal {
+  position: absolute;
+  top: -6%;
+  animation: fall linear infinite;
+}
+
+.petalTurn {
+  display: block;
+  width: 100%;
+  fill: #fdeaf4;
+  animation: turn 5s ease-in-out infinite alternate;
+}
+
+@keyframes drift {
+  to {
+    transform: translateX(calc(var(--u) * 1400));
+  }
+}
+
+@keyframes cross {
+  to {
+    transform: translateX(calc(100vw + 100%));
+  }
+}
+
+@keyframes lean {
+  from {
+    transform: rotate(-0.5deg);
+  }
+  to {
+    transform: rotate(var(--lean));
+  }
+}
+
+@keyframes fall {
+  to {
+    transform: translate(70vw, 114svh);
+  }
+}
+
+@keyframes turn {
+  from {
+    transform: translateX(-16px) rotate(-50deg);
+  }
+  to {
+    transform: translateX(16px) rotate(40deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bank,
+  .cloud,
+  .flower,
+  .petal,
+  .petalTurn {
+    animation: none;
+  }
+
+  .cloud {
+    right: auto;
+    left: var(--rest);
+  }
+
+  .petal {
+    top: var(--rest);
+  }
+}

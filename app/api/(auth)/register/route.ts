@@ -1,19 +1,21 @@
 import prisma from "@/lib/prisma";
 import { registerSchema } from "@/validation/registerFormSchema";
+import { isUniqueConflict } from "@/utils/bookingError";
+import { getClinicUser } from "@/utils/getClinicUser";
 import bcrypt from "bcryptjs";
 import { NextResponse } from "next/server";
 
 export async function POST(req: Request) {
   try {
     const body = await req.json();
-    const { email, name, password, role } = body;
+    const { role = "PATIENT" } = body;
 
+    // Public sign-up is for patients. Only clinic staff can create other roles
+    if (role !== "PATIENT" && !(await getClinicUser())) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
 
-    const validationResult = registerSchema.safeParse({
-      name,
-      email,
-      password,
-    });
+    const validationResult = registerSchema.safeParse(body);
     if (!validationResult.success) {
       return NextResponse.json(
         {
@@ -22,6 +24,7 @@ export async function POST(req: Request) {
         { status: 400 },
       );
     }
+    const { email, name, password, phonenumber } = validationResult.data;
     const existingUser = await prisma.users.findUnique({
       where: { email },
     });
@@ -40,6 +43,7 @@ export async function POST(req: Request) {
         name,
         email,
         password: hashedPassword,
+        phonenumber,
         role: role,
       },
       omit: { password: true },
@@ -62,8 +66,16 @@ export async function POST(req: Request) {
 
     return NextResponse.json({ data: response }, { status: 201 });
   } catch (error) {
+    // Two sign-ups with the same email at the same moment
+    if (isUniqueConflict(error)) {
+      return NextResponse.json(
+        { error: "User already exists" },
+        { status: 400 },
+      );
+    }
+    console.error("Register error:", error);
     return NextResponse.json(
-      { message: "Something went wrong", error: error },
+      { error: "Something went wrong. Please try again." },
       { status: 500 },
     );
   }

@@ -1,144 +1,146 @@
-"use client";
-import { Appointment } from "@/types";
-import { verifyCookie } from "@/utils/verifyCookie";
-import { useEffect, useState } from "react";
-import { toast } from "sonner";
-import { useRouter } from "next/navigation";
+import CancelAppointment from "@/component/CancelAppointment";
+import { historyAppointment } from "@/services/history/historyAppointment";
+import { CANCEL_HOURS, canCancel } from "@/utils/cancelRule";
+import { clinicToday } from "@/utils/clinicTime";
+import { formatDate } from "@/utils/formatDate";
+import { getUserWithRole } from "@/utils/getUserWithRole";
+import { slotText } from "@/utils/slotText";
+import { privatePage } from "@/utils/seo";
+import Link from "next/link";
+import { redirect } from "next/navigation";
 
-export default function History() {
-  const [appointments, setAppointments] = useState<Appointment[]>([]);
-  const [loading, setLoading] = useState(true);
-  const router = useRouter();
-  useEffect(() => {
-    const checkingAccess = async () => {
-      const user = await verifyCookie();
-      if (!user.role || user.role !== "PATIENT") {
-        toast.error("Unauthorized");
-        router.push("/login");
-        await fetch("/api/logout", {
-          method: "POST",
-        });
-        return;
-      }
-    };
-    const getHistory = async () => {
-      try {
-        const response = await fetch("/api/history");
-        const data = await response.json();
-        setAppointments(data.data);
-      } catch (error) {
-        console.log(error);
-      } finally {
-        setLoading(false);
-      }
-    };
-    checkingAccess();
-    getHistory();
-  }, []);
+type HistoryItem = Awaited<ReturnType<typeof historyAppointment>>[number];
 
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case "CONFIRMED":
-        return "bg-green-100 text-green-700";
-      case "PENDING":
-        return "bg-yellow-100 text-yellow-700";
-      case "REJECTED":
-        return "bg-red-100 text-red-700";
-      default:
-        return "bg-gray-100";
-    }
-  };
+const STATUS = {
+  CONFIRMED: { text: "Confirmed", style: "bg-green-100 text-green-800" },
+  PENDING: {
+    text: "Awaiting confirmation",
+    style: "bg-amber-100 text-amber-900",
+  },
+  REJECTED: { text: "Cancelled", style: "bg-red-100 text-red-800" },
+};
 
-  const paymentStyle = (status: string) => {
-    if (status === "PAID") return "bg-green-100 text-green-700";
-    if (status === "UNPAID") return "bg-red-100 text-red-700";
-    return "bg-gray-100 text-gray-600";
-  };
+function paymentText(item: HistoryItem) {
+  const online = item.paymentMethod === "online";
+  if (item.paymentStatus === "PAID") {
+    if (item.refundedAt) return "Refunded in full";
+    return item.status === "REJECTED"
+      ? "Paid. The clinic will refund you in full."
+      : `Paid ${online ? "online" : "in cash"}`;
+  }
+  if (item.status === "REJECTED") return "Not paid";
+  return online ? "Online payment not finished" : "Pay at the clinic";
+}
+
+const byTime = (a: HistoryItem, b: HistoryItem) =>
+  a.date.localeCompare(b.date) ||
+  parseInt(a.slotTime, 10) - parseInt(b.slotTime, 10);
+
+function AppointmentGroup({
+  title,
+  items,
+  empty,
+  cancellable = false,
+}: {
+  title: string;
+  items: HistoryItem[];
+  empty: string;
+  cancellable?: boolean;
+}) {
+  return (
+    <section className="mb-10">
+      <h2 className="mb-4 text-xl font-bold">{title}</h2>
+      {items.length === 0 ? (
+        <p className="rounded-2xl border border-slate-200 px-6 py-8 text-slate-600">
+          {empty}
+        </p>
+      ) : (
+        <ul className="divide-y divide-slate-200 overflow-hidden rounded-2xl border border-slate-200 bg-white">
+          {items.map((item) => {
+            const status = STATUS[item.status];
+            return (
+              <li
+                key={item.id}
+                className="grid gap-3 px-6 py-5 sm:grid-cols-[11rem_minmax(0,1fr)_auto] sm:items-center sm:gap-6"
+              >
+                <div>
+                  <p className="font-medium">{formatDate(item.date)}</p>
+                  <p className="text-slate-600 tabular-nums">
+                    {slotText(item.slotTime)}
+                  </p>
+                </div>
+                <div className="min-w-0">
+                  <p className="truncate font-medium">Dr. {item.doctor.name}</p>
+                  <p className="text-sm text-slate-600">
+                    For {item.patientName}
+                  </p>
+                  <p className="text-sm text-slate-600">{paymentText(item)}</p>
+                </div>
+                <div className="flex items-center gap-4 sm:flex-col sm:items-end sm:gap-2">
+                  <span
+                    className={`w-fit rounded-full px-3 py-1 text-sm font-medium ${status.style}`}
+                  >
+                    {status.text}
+                  </span>
+                  {cancellable && canCancel(item.date, item.slotTime) && (
+                    <CancelAppointment
+                      id={item.id}
+                      summary={`Dr. ${item.doctor.name}, ${formatDate(item.date)}, ${slotText(item.slotTime)}`}
+                      paid={item.paymentStatus === "PAID"}
+                    />
+                  )}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+export const metadata = privatePage("Your appointments");
+
+export default async function History() {
+  const user = await getUserWithRole("PATIENT");
+  if (!user) redirect("/login");
+
+  const appointments = await historyAppointment(user.id);
+  const today = clinicToday();
+  const isUpcoming = (a: HistoryItem) =>
+    a.date >= today && a.status !== "REJECTED";
+  const upcoming = appointments.filter(isUpcoming).sort(byTime);
+  const past = appointments
+    .filter((a) => !isUpcoming(a))
+    .sort((a, b) => byTime(b, a));
 
   return (
-    <>
-      <main className="min-h-screen px-6 py-10">
-        <div className="max-w-6xl mx-auto">
-          {/* Header */}
-          <div className="mb-8">
-            <h1 className="text-3xl font-bold text-slate-800">
-              Appointment History
-            </h1>
-            <p className="text-slate-500 text-sm mt-1">
-              All your past and upcoming appointments
-            </p>
-          </div>
+    <main className="mx-auto max-w-4xl px-4 py-10 text-slate-900 sm:px-6">
+      <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+        <h1 className="text-3xl font-bold tracking-tight">Your appointments</h1>
+        <Link
+          href="/appointment"
+          className="flex h-11 items-center rounded-xl bg-blue-700 px-5 font-medium text-white transition-colors hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+        >
+          Book an appointment
+        </Link>
+      </div>
 
-          {/* Loading */}
-          {loading && (
-            <div className="flex justify-center py-20">
-              <div className="animate-spin h-10 w-10 rounded-full border-4 border-slate-200 border-t-blue-600"></div>
-            </div>
-          )}
-
-          {/* Empty */}
-          {!loading && appointments.length === 0 && (
-            <div className="text-center text-slate-500 py-10">
-              No Appointments Found
-            </div>
-          )}
-
-          {/* Table */}
-          {!loading && appointments.length > 0 && (
-            <div className="bg-white shadow-md rounded-xl overflow-hidden">
-              <table className="w-full text-sm">
-                <thead className="bg-slate-100 text-slate-600 uppercase text-xs">
-                  <tr>
-                    <th className="px-6 py-3">#</th>
-                    <th className="px-6 py-3">Patient</th>
-                    <th className="px-6 py-3">Doctor</th>
-                    <th className="px-6 py-3">Slot Time</th>
-                    <th className="px-6 py-3">Date</th>
-                    <th className="px-6 py-3">Status</th>
-                    <th className="px-6 py-3">Payment</th>
-                  </tr>
-                </thead>
-
-                <tbody className="divide-y">
-                  {appointments.map((ap, index) => (
-                    <tr key={index} className="hover:bg-slate-50 transition">
-                      <td className="px-6 py-4 font-medium">{index + 1}</td>
-
-                      <td className="px-6 py-4">{ap.patientName}</td>
-
-                      <td className="px-6 py-4">Dr. {ap.doctor!.name}</td>
-
-                      <td className="px-6 py-4">{ap.slotTime}</td>
-
-                      <td className="px-6 py-4">{ap.date}</td>
-
-                      <td className="px-6 py-4">
-                        <span
-                          className={`px-3 py-1 rounded-full text-xs font-medium ${getStatusColor(
-                            ap.status,
-                          )}`}
-                        >
-                          {ap.status}
-                        </span>
-                      </td>
-
-                      <td className="px-6 py-4">
-                        <span
-                          className={`px-3 py-1 rounded-full text-xs font-medium ${paymentStyle(
-                            ap.paymentStatus,
-                          )}`}
-                        >
-                          {ap.paymentStatus}
-                        </span>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </div>
-      </main>
-    </>
+      <AppointmentGroup
+        title="Upcoming"
+        items={upcoming}
+        empty="You have no upcoming appointments."
+        cancellable
+      />
+      {upcoming.length > 0 && (
+        <p className="-mt-6 mb-10 text-sm text-slate-600">
+          You can cancel up to {CANCEL_HOURS} hours before your visit and get a
+          full refund. After that, please contact the clinic.
+        </p>
+      )}
+      {past.length > 0 && (
+        <AppointmentGroup title="Past and cancelled" items={past} empty="" />
+      )}
+    </main>
   );
 }

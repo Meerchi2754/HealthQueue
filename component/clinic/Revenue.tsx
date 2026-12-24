@@ -1,37 +1,40 @@
 "use client";
+import StatTile from "@/component/clinic/StatTile";
 import { useEffect, useState } from "react";
 
+const rupees = (amount: number) => `₹${amount.toLocaleString("en-IN")}`;
+
+/** Paid bookings, online and cash, without the cancelled ones. */
 export default function Revenue() {
-  const [loading, setLoading] = useState(true);
-  const [revenue, setRevenue] = useState(0);
+  const [revenue, setRevenue] = useState<{
+    online: number;
+    cash: number;
+  } | null>(null);
+
   useEffect(() => {
-    const getHistory = async () => {
+    const getRevenue = async () => {
       try {
         const response = await fetch("/api/getAmount");
+        if (!response.ok) throw new Error("Request failed");
         const data = await response.json();
         setRevenue(data.data);
       } catch (error) {
         console.log(error);
-      } finally {
-        setLoading(false);
       }
     };
 
-    getHistory();
+    getRevenue();
   }, []);
+
   return (
-    <>
-      <div className="bg-white p-10 rounded-lg">
-        <h1 className="text-2xl ">Revenue:</h1>
-        {loading && (
-          <div className="flex justify-center py-20">
-            <div className="animate-spin h-10 w-10 rounded-full border-4 border-slate-200 border-t-blue-600"></div>
-          </div>
-        )}
-        {!loading && (
-          <p className="text-2xl font-bold text-green-700">{revenue}</p>
-        )}
-      </div>
-    </>
+    <StatTile
+      label="Revenue"
+      value={revenue ? rupees(revenue.online + revenue.cash) : "–"}
+      detail={
+        revenue
+          ? `${rupees(revenue.online)} online, ${rupees(revenue.cash)} cash`
+          : undefined
+      }
+    />
   );
 }
