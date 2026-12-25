@@ -199,6 +199,21 @@ export async function getAllAppointments({ clinicId, query, page }: ListFilter) 
   return { total, appointments };
 }
 
+export async function getSuperAdmins() {
+  const { id } = await requireSuperAdmin();
+  const admins = await prisma.superAdmin.findMany({
+    select: {
+      id: true,
+      name: true,
+      email: true,
+      isActive: true,
+      createdAt: true,
+    },
+    orderBy: { name: "asc" },
+  });
+  return admins.map((admin) => ({ ...admin, isYou: admin.id === id }));
+}
+
 export async function getMonthlyRevenue(clinicId?: number) {
   await requireSuperAdmin();
   return getTotalsByMonth(clinicId);

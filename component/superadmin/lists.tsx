@@ -1,5 +1,6 @@
 import StatTile from "@/component/clinic/StatTile";
 import AccountStatus from "@/component/superadmin/AccountStatus";
+import AdminMenu from "@/component/superadmin/AdminMenu";
 import DataTable from "@/component/superadmin/DataTable";
 import { Pager, SearchBox } from "@/component/superadmin/ListControls";
 import {
@@ -9,12 +10,18 @@ import {
   getMonthlyRevenue,
   getOverview,
   getPatients,
+  getSuperAdmins,
   ListFilter,
 } from "@/services/superadmin/platform";
+import {
+  OverviewTilesSkeleton,
+  TableSkeleton,
+} from "@/component/skeletons/superadmin";
 import { joinedText, monthText, rupees } from "@/utils/adminText";
 import { formatDate } from "@/utils/formatDate";
 import { slotText } from "@/utils/slotText";
 import Link from "next/link";
+import { Suspense } from "react";
 
 const LINK = "font-medium text-blue-700 underline-offset-4 hover:underline";
 
@@ -48,8 +55,19 @@ export function PageTitle({
   );
 }
 
+// Each part below is a pair: the exported one shows a skeleton until the other
+// has its data, so a slow list never holds up the rest of the page
+
 /** The main numbers, for the whole platform or one clinic. */
-export async function OverviewTiles({ clinicId }: { clinicId?: number }) {
+export function OverviewTiles({ clinicId }: { clinicId?: number }) {
+  return (
+    <Suspense fallback={<OverviewTilesSkeleton count={clinicId ? 5 : 6} />}>
+      <OverviewData clinicId={clinicId} />
+    </Suspense>
+  );
+}
+
+async function OverviewData({ clinicId }: { clinicId?: number }) {
   const data = await getOverview(clinicId);
   return (
     // The 1px gaps show the background as divider lines
@@ -78,7 +96,15 @@ export async function OverviewTiles({ clinicId }: { clinicId?: number }) {
   );
 }
 
-export async function ClinicList() {
+export function ClinicList() {
+  return (
+    <Suspense fallback={<TableSkeleton columns={7} />}>
+      <ClinicRows />
+    </Suspense>
+  );
+}
+
+async function ClinicRows() {
   const { clinics, unlinked } = await getClinics();
   const rows = clinics.map((clinic) => ({
     key: clinic.id as React.Key,
@@ -147,7 +173,15 @@ export async function ClinicList() {
   );
 }
 
-export async function DoctorList({ clinicId }: { clinicId?: number }) {
+export function DoctorList({ clinicId }: { clinicId?: number }) {
+  return (
+    <Suspense fallback={<TableSkeleton columns={7} />}>
+      <DoctorRows clinicId={clinicId} />
+    </Suspense>
+  );
+}
+
+async function DoctorRows({ clinicId }: { clinicId?: number }) {
   const doctors = await getDoctors(clinicId);
   return (
     <DataTable
@@ -206,11 +240,25 @@ export async function DoctorList({ clinicId }: { clinicId?: number }) {
   );
 }
 
-export async function PatientList(filter: ListFilter) {
-  const { total, patients } = await getPatients(filter);
+export function PatientList(filter: ListFilter) {
   return (
     <>
       <SearchBox label="Search by name, email or phone" query={filter.query} />
+      {/* A new key shows the skeleton again for each search and page */}
+      <Suspense
+        key={`${filter.query} ${filter.page}`}
+        fallback={<TableSkeleton columns={6} />}
+      >
+        <PatientRows {...filter} />
+      </Suspense>
+    </>
+  );
+}
+
+async function PatientRows(filter: ListFilter) {
+  const { total, patients } = await getPatients(filter);
+  return (
+    <>
       <DataTable
         caption="Patients"
         columns={[
@@ -253,11 +301,24 @@ const STATUS = {
 const PAYMENT = { PAID: "Paid", CREATED: "Unpaid", FAILED: "Not paid" };
 const METHOD = { online: "Online", cash: "Cash", other: "Other" };
 
-export async function AppointmentList(filter: ListFilter) {
-  const { total, appointments } = await getAllAppointments(filter);
+export function AppointmentList(filter: ListFilter) {
   return (
     <>
       <SearchBox label="Search by patient or doctor" query={filter.query} />
+      <Suspense
+        key={`${filter.query} ${filter.page}`}
+        fallback={<TableSkeleton columns={7} />}
+      >
+        <AppointmentRows {...filter} />
+      </Suspense>
+    </>
+  );
+}
+
+async function AppointmentRows(filter: ListFilter) {
+  const { total, appointments } = await getAllAppointments(filter);
+  return (
+    <>
       <DataTable
         caption="Appointments"
         columns={[
@@ -312,7 +373,15 @@ export async function AppointmentList(filter: ListFilter) {
   );
 }
 
-export async function RevenueList({ clinicId }: { clinicId?: number }) {
+export function RevenueList({ clinicId }: { clinicId?: number }) {
+  return (
+    <Suspense fallback={<TableSkeleton columns={5} rows={3} />}>
+      <RevenueRows clinicId={clinicId} />
+    </Suspense>
+  );
+}
+
+async function RevenueRows({ clinicId }: { clinicId?: number }) {
   const months = await getMonthlyRevenue(clinicId);
   return (
     <DataTable
@@ -335,6 +404,55 @@ export async function RevenueList({ clinicId }: { clinicId?: number }) {
         ],
       }))}
       empty="No appointments yet."
+    />
+  );
+}
+
+export function SuperAdminList() {
+  return (
+    <Suspense fallback={<TableSkeleton columns={5} rows={3} />}>
+      <SuperAdminRows />
+    </Suspense>
+  );
+}
+
+async function SuperAdminRows() {
+  const admins = await getSuperAdmins();
+  return (
+    <DataTable
+      caption="Superadmins"
+      columns={[
+        { label: "Name" },
+        { label: "Email" },
+        { label: "Joined" },
+        { label: "Access" },
+        { label: "Options", number: true },
+      ]}
+      rows={admins.map((admin) => ({
+        key: admin.id,
+        cells: [
+          <span key="name" className="font-medium">
+            {admin.name}
+            {admin.isYou && (
+              <span className="font-normal text-slate-600"> (you)</span>
+            )}
+          </span>,
+          admin.email,
+          joinedText(admin.createdAt),
+          <span
+            key="access"
+            className={`rounded-full px-2.5 py-1 font-medium ${
+              admin.isActive
+                ? "bg-green-100 text-green-800"
+                : "bg-red-100 text-red-800"
+            }`}
+          >
+            {admin.isActive ? "Active" : "Paused"}
+          </span>,
+          <AdminMenu key="options" admin={admin} />,
+        ],
+      }))}
+      empty="No superadmins yet."
     />
   );
 }

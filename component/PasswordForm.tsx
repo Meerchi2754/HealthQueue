@@ -5,7 +5,17 @@ import { PasswordFormErrors } from "@/validation/passwordFormSchema";
 import { useState } from "react";
 import { toast } from "sonner";
 
-export default function PasswordForm() {
+export default function PasswordForm({
+  url = "/api/changePassword",
+  hint = "8 to 12 characters, with an uppercase letter, a lowercase letter, a number and a special character",
+  onSaved,
+}: {
+  /** Where the passwords are sent */
+  url?: string;
+  /** The rules for the new password */
+  hint?: string;
+  onSaved?: () => void;
+}) {
   const [saving, setSaving] = useState(false);
   const [errors, setErrors] = useState<PasswordFormErrors>({});
   const [formError, setFormError] = useState("");
@@ -25,7 +35,7 @@ export default function PasswordForm() {
 
     setSaving(true);
     try {
-      const res = await fetch("/api/changePassword", {
+      const res = await fetch(url, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ currentPassword, newPassword }),
@@ -38,6 +48,7 @@ export default function PasswordForm() {
       }
       form.reset();
       toast.success("Password changed");
+      onSaved?.();
     } catch {
       setFormError("Could not reach the server. Please try again.");
     } finally {
@@ -59,7 +70,7 @@ export default function PasswordForm() {
         name="newPassword"
         type="password"
         autoComplete="new-password"
-        hint="8 to 12 characters, with an uppercase letter, a lowercase letter, a number and a special character"
+        hint={hint}
         errors={errors.newPassword}
       />
       <AuthField

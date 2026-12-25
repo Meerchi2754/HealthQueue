@@ -10,11 +10,12 @@ import { toast } from "sonner";
 export const ADD_BUTTON =
   "h-10 shrink-0 cursor-pointer rounded-lg bg-blue-700 px-4 text-sm font-medium text-white transition-colors hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700";
 
-type Kind = "clinic" | "patient";
+type Kind = "clinic" | "patient" | "superadmin";
 
 const URLS = {
   clinic: "/api/superadmin/clinics",
   patient: "/api/superadmin/patients",
+  superadmin: "/api/superadmin/admins",
 };
 
 function AccountForm({
@@ -101,13 +102,14 @@ function AccountForm({
             autoComplete="off"
             errors={errors.email}
           />
-          {kind === "patient" ? (
+          {kind === "patient" && (
             <PhoneField
               label="Phone"
               name="phonenumber"
               errors={errors.phonenumber}
             />
-          ) : (
+          )}
+          {kind === "clinic" && (
             <AuthField
               label="Phone (optional)"
               name="phonenumber"
@@ -122,7 +124,11 @@ function AccountForm({
             name="password"
             type="password"
             autoComplete="new-password"
-            hint={`For the ${kind}'s own login. 8 to 12 characters, with an uppercase letter, a lowercase letter, a number and a special character.`}
+            hint={
+              kind === "superadmin"
+                ? "At least 12 characters. They can see and change everything here."
+                : `For the ${kind}'s own login. 8 to 12 characters, with an uppercase letter, a lowercase letter, a number and a special character.`
+            }
             errors={errors.password}
           />
         </div>

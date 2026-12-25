@@ -1,6 +1,7 @@
 "use client";
 
 import Dropdown from "@/component/Dropdown";
+import ChangePassword from "@/component/superadmin/ChangePassword";
 import Icon, { IconName } from "@/component/superadmin/icons";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -17,6 +18,7 @@ const PLATFORM: NavLink[] = [
   { href: "/superadmin/patients", label: "Patients", icon: "patients" },
   { href: "/superadmin/appointments", label: "Appointments", icon: "calendar" },
   { href: "/superadmin/revenue", label: "Revenue", icon: "chart" },
+  { href: "/superadmin/admins", label: "Superadmins", icon: "shield" },
 ];
 
 const clinicLinks = (id: string): NavLink[] => {
@@ -42,14 +44,15 @@ export default function Shell({
   const pathname = usePathname();
   const router = useRouter();
   const [open, setOpen] = useState(false);
+  const [leaving, setLeaving] = useState(false);
+  const [changingPassword, setChangingPassword] = useState(false);
 
-  // Remembers the last clinic, so its links stay while you look at other pages
-  const [, , , openedId, section] = pathname.split("/");
-  const [lastId, setLastId] = useState(openedId);
-  if (openedId && openedId !== lastId) setLastId(openedId);
-  const clinicId = clinics.some((clinic) => String(clinic.id) === lastId)
-    ? lastId
-    : String(clinics[0]?.id ?? "");
+  // The clinic's own menu only shows while one of its pages is open
+  const [, , area, openedId, section] = pathname.split("/");
+  const clinic =
+    area === "clinics"
+      ? clinics.find(({ id }) => String(id) === openedId)
+      : undefined;
 
   useEffect(() => {
     if (!open) return;
@@ -62,18 +65,19 @@ export default function Shell({
 
   const chooseClinic = (id: string) => {
     setOpen(false);
-    router.push(
-      `/superadmin/clinics/${id}${openedId && section ? `/${section}` : ""}`,
-    );
+    // Stays on the same kind of page, such as Doctors
+    router.push(`/superadmin/clinics/${id}${section ? `/${section}` : ""}`);
   };
 
   const handleLogout = async () => {
+    setLeaving(true);
     try {
       const res = await fetch("/api/superadmin/logout", { method: "POST" });
       if (!res.ok) throw new Error("Request failed");
       // A full load, so no page stays in the browser's memory
       window.location.assign("/superadmin/login");
     } catch {
+      setLeaving(false);
       toast.error("Could not log out. Please try again.");
     }
   };
@@ -138,45 +142,64 @@ export default function Shell({
             <ul>{PLATFORM.map(renderLink)}</ul>
           </section>
 
-          <section>
-            <h2 className={styles.heading}>Clinic</h2>
-            {clinicId ? (
-              <>
-                <div className={styles.selector}>
-                  <Icon name="clinic" />
-                  <Dropdown
-                    label="Clinic"
-                    options={clinics.map((clinic) => ({
-                      value: String(clinic.id),
-                      label: clinic.name,
-                    }))}
-                    value={clinicId}
-                    onChange={chooseClinic}
-                    searchLabel={
-                      clinics.length > 8 ? "Search clinics" : undefined
-                    }
-                    buttonClassName={styles.selectorButton}
-                  />
-                  <Icon name="upDown" />
-                </div>
-                <ul>{clinicLinks(clinicId).map(renderLink)}</ul>
-              </>
-            ) : (
-              <p className={styles.row}>No clinics yet</p>
-            )}
-          </section>
+          {clinic && (
+            <section>
+              <h2 className={styles.heading}>Clinic</h2>
+              <div className={styles.selector}>
+                <Icon name="clinic" />
+                <Dropdown
+                  label="Clinic"
+                  options={clinics.map(({ id, name }) => ({
+                    value: String(id),
+                    label: name,
+                  }))}
+                  value={openedId}
+                  onChange={chooseClinic}
+                  searchLabel={
+                    clinics.length > 8 ? "Search clinics" : undefined
+                  }
+                  buttonClassName={styles.selectorButton}
+                />
+                <Icon name="upDown" />
+              </div>
+              <ul>{clinicLinks(openedId).map(renderLink)}</ul>
+            </section>
+          )}
         </nav>
 
         <div className={styles.footer}>
           <p className={styles.heading}>
             <span className={styles.label}>{adminName}</span>
           </p>
-          <button type="button" onClick={handleLogout} className={styles.row}>
+          <button
+            type="button"
+            onClick={() => {
+              setOpen(false);
+              setChangingPassword(true);
+            }}
+            className={styles.row}
+          >
+            <Icon name="key" />
+            <span className={styles.label}>Change password</span>
+          </button>
+          <button
+            type="button"
+            disabled={leaving}
+            onClick={handleLogout}
+            className={styles.row}
+          >
             <Icon name="logout" />
-            <span className={styles.label}>Log out</span>
+            <span className={styles.label}>
+              {leaving ? "Logging out..." : "Log out"}
+            </span>
           </button>
         </div>
       </aside>
+
+      {/* Outside the sidebar, which is hidden on small screens once closed */}
+      {changingPassword && (
+        <ChangePassword onClose={() => setChangingPassword(false)} />
+      )}
 
       <main className={styles.content}>
         <div className="mx-auto max-w-6xl">{children}</div>

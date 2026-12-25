@@ -13,7 +13,10 @@ export function createSuperAdminToken(admin: { id: number; email: string }) {
   return createToken({ id: admin.id, email: admin.email, role: ROLE });
 }
 
-/** Returns the logged-in superadmin, or null. Removed accounts lose access at once. */
+/**
+ * Returns the logged-in superadmin, or null. Paused and deleted
+ * accounts lose access at once.
+ */
 export const getSuperAdmin = cache(async () => {
   const token = (await cookies()).get(SUPERADMIN_COOKIE)?.value;
   if (!token) return null;
@@ -29,7 +32,7 @@ export const getSuperAdmin = cache(async () => {
     return null;
   }
   return prisma.superAdmin.findUnique({
-    where: { id },
+    where: { id, isActive: true },
     select: { id: true, name: true, email: true },
   });
 });

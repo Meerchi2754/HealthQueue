@@ -929,6 +929,7 @@ export const SuperAdminScalarFieldEnum = {
   name: 'name',
   email: 'email',
   password: 'password',
+  isActive: 'isActive',
   createdAt: 'createdAt'
 } as const
 

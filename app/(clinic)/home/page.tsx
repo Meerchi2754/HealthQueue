@@ -4,7 +4,7 @@ import ListCell from "@/component/clinic/ListCell";
 import Revenue from "@/component/clinic/Revenue";
 import StatTile from "@/component/clinic/StatTile";
 import Dropdown from "@/component/Dropdown";
-import Loading from "@/component/loading";
+import { ClinicDashboardBody } from "@/component/skeletons/staff";
 import {
   AppointmentStatus,
   PaymentStatus,
@@ -220,7 +220,7 @@ export default function HomePage() {
     <main className="mx-auto max-w-6xl px-4 py-10 text-slate-900 sm:px-6">
       <h1 className="mb-6 text-3xl font-bold tracking-tight">Dashboard</h1>
 
-      {loading && <Loading />}
+      {loading && <ClinicDashboardBody />}
 
       {!loading && failed && (
         <div className="rounded-2xl border border-slate-200 bg-white px-6 py-14 text-center">

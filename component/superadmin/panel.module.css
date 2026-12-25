@@ -10,6 +10,8 @@
   --sb-band: calc(var(--sb-row) + 2 * var(--sb-pad));
   --sb-section: calc(var(--sb-row) / 2);
 
+  /* Keeps the page's margin inside, so no white strip shows above it */
+  display: flow-root;
   min-height: 100dvh;
   background: #e9ebef;
   color: #0f172a;
