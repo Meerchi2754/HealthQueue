@@ -55,6 +55,8 @@ model SuperAdmin {
   name      String
   email     String   @unique
   password  String
+  /// Paused superadmins cannot log in
+  isActive  Boolean  @default(true)
   createdAt DateTime @default(now())
 }
 

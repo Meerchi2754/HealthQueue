@@ -1,5 +1,6 @@
 "use client";
 import StatTile from "@/component/clinic/StatTile";
+import { Bone } from "@/component/skeletons/parts";
 import { useEffect, useState } from "react";
 
 const rupees = (amount: number) => `₹${amount.toLocaleString("en-IN")}`;
@@ -10,6 +11,7 @@ export default function Revenue() {
     online: number;
     cash: number;
   } | null>(null);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     const getRevenue = async () => {
@@ -20,6 +22,7 @@ export default function Revenue() {
         setRevenue(data.data);
       } catch (error) {
         console.log(error);
+        setFailed(true);
       }
     };
 
@@ -29,7 +32,15 @@ export default function Revenue() {
   return (
     <StatTile
       label="Revenue"
-      value={revenue ? rupees(revenue.online + revenue.cash) : "–"}
+      value={
+        revenue ? (
+          rupees(revenue.online + revenue.cash)
+        ) : failed ? (
+          "–"
+        ) : (
+          <Bone className="my-1 h-7 w-28" />
+        )
+      }
       detail={
         revenue
           ? `${rupees(revenue.online)} online, ${rupees(revenue.cash)} cash`

@@ -54,6 +54,12 @@ export async function POST(req: NextRequest) {
       );
     }
     await clearLoginAttempts(attemptKey, ip);
+    if (!admin.isActive) {
+      return NextResponse.json(
+        { error: "Your access is paused. Please ask another superadmin." },
+        { status: 403 },
+      );
+    }
 
     const res = NextResponse.json({ message: "Login successful" });
     res.cookies.set(SUPERADMIN_COOKIE, createSuperAdminToken(admin), {

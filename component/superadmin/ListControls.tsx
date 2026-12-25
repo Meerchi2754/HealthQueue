@@ -1,4 +1,5 @@
 import { PAGE_SIZE } from "@/services/superadmin/platform";
+import Form from "next/form";
 import Link from "next/link";
 
 const BUTTON =
@@ -27,7 +28,7 @@ export function SearchBox({
   query: string;
 }) {
   return (
-    <form role="search" className="mb-4 flex max-w-md gap-2">
+    <Form action="" role="search" className="mb-4 flex max-w-md gap-2">
       <input
         type="search"
         name="q"
@@ -39,7 +40,7 @@ export function SearchBox({
       <button type="submit" className={`${BUTTON} cursor-pointer`}>
         Search
       </button>
-    </form>
+    </Form>
   );
 }
 

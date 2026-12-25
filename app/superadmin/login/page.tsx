@@ -1,3 +1,4 @@
+import Scene from "@/component/Scene";
 import LoginForm from "@/component/superadmin/LoginForm";
 import { privatePage } from "@/utils/seo";
 import { getSuperAdmin } from "@/utils/superAdmin";
@@ -9,8 +10,9 @@ export default async function SuperAdminLoginPage() {
   if (await getSuperAdmin()) redirect("/superadmin");
 
   return (
-    <main className="flex min-h-dvh items-center justify-center bg-[#e9ebef] px-4 py-10 text-slate-900">
-      <div className="w-full max-w-sm rounded-2xl bg-white p-8 shadow-sm">
+    <main className="relative isolate flex min-h-dvh items-center justify-center overflow-hidden bg-[#9cc3dc] px-4 py-10 text-slate-900">
+      <Scene />
+      <div className="w-full max-w-sm rounded-2xl bg-white p-8 shadow-xl shadow-blue-950/15">
         <p className="font-bold">
           Health<span className="text-blue-700">Queue</span>
         </p>

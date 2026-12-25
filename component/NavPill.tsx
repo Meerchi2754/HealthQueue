@@ -1,6 +1,6 @@
 "use client";
 
-import { Box, flow, px } from "@/utils/fluidMove";
+import { Box, glide, px } from "@/utils/fluidMove";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useLayoutEffect, useRef, useState } from "react";
@@ -80,7 +80,7 @@ export default function NavPill({
     running.forEach((animation) => animation.cancel());
 
     const to = place();
-    if (from && to) flow(bubble, from, to);
+    if (from && to) glide(bubble, from, to);
 
     // Keep the bubble on its tab when the window or font changes
     const observer = new ResizeObserver(place);
@@ -118,7 +118,7 @@ export default function NavPill({
           <span
             ref={bubbleRef}
             aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 left-0 rounded-full bg-linear-to-b from-[#e3e7f2] to-white opacity-0 shadow-[inset_0_3px_6px_rgb(71_85_135/0.22),0_3px_6px_rgb(71_85_135/0.12)]"
+            className="pointer-events-none absolute inset-y-0 left-0 rounded-full bg-blue-100 opacity-0"
           />
           {links.map(({ href, label }) => {
             const isActive = href === active;
@@ -129,9 +129,9 @@ export default function NavPill({
                 aria-current={href === current ? "page" : undefined}
                 data-active={isActive ? "" : undefined}
                 onNavigate={() => setClicked({ href, from: pathname })}
-                className={`relative flex h-11 flex-col justify-center rounded-full px-3 text-center text-sm transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-blue-700 sm:px-5 sm:text-base ${
+                className={`relative flex h-11 flex-col justify-center rounded-full px-3 text-center text-sm transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-blue-700 sm:px-5 sm:text-base ${
                   isActive
-                    ? "font-bold text-slate-900"
+                    ? "font-bold text-blue-800"
                     : "font-medium text-slate-600 hover:text-slate-900"
                 }`}
               >

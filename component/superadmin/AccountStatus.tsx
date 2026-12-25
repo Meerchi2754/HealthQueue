@@ -72,7 +72,11 @@ export default function AccountStatus({
           isActive ? "text-red-700" : "text-blue-700"
         }`}
       >
-        {isActive ? "Deactivate" : "Reactivate"}
+        {saving || refreshing
+          ? "Saving..."
+          : isActive
+            ? "Deactivate"
+            : "Reactivate"}
       </button>
     </div>
   );

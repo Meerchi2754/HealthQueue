@@ -1,8 +1,16 @@
 import Footer from "@/component/Footer";
 import { CANCEL_HOURS } from "@/utils/cancelRule";
 import { jsonLd } from "@/utils/seo";
+import { Instrument_Serif } from "next/font/google";
 import Image from "next/image";
 import Link from "next/link";
+
+// Only for the highlighted words in the main heading
+const accentFont = Instrument_Serif({
+  weight: "400",
+  style: "italic",
+  subsets: ["latin"],
+});
 
 const STEPS = [
   {
@@ -59,7 +67,13 @@ export default function Landing() {
           <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 pt-12 pb-10 sm:px-6 md:grid-cols-[1.15fr_1fr] md:gap-12 md:pt-6 md:pb-12">
             <div className="md:py-16">
               <h1 className="text-5xl leading-[1.05] font-bold tracking-tight text-balance lg:text-7xl">
-                Skip the waiting room queue.
+                Skip the waiting{" "}
+                <span
+                  className={`${accentFont.className} text-[1.1em] leading-none font-normal whitespace-nowrap text-blue-700`}
+                >
+                  room queue
+                </span>
+                .
               </h1>
               <p className="mt-6 max-w-md text-lg leading-relaxed text-slate-700">
                 Book a set time with a doctor at your clinic, and arrive when it

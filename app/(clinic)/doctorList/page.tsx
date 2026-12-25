@@ -1,7 +1,7 @@
 "use client";
 import DoctorForm from "@/component/clinic/DoctorForm";
 import ListCell from "@/component/clinic/ListCell";
-import Loading from "@/component/loading";
+import { ClinicDoctorsBody } from "@/component/skeletons/staff";
 import { Doctor } from "@/types";
 import { hourText } from "@/utils/slotText";
 import { useCallback, useEffect, useState } from "react";
@@ -84,7 +84,7 @@ export default function DoctorList() {
         {!loading && !failed && doctors.length > 0 && addButton}
       </div>
 
-      {loading && <Loading />}
+      {loading && <ClinicDoctorsBody />}
 
       {!loading && failed && (
         <div className="rounded-2xl border border-slate-200 bg-white px-6 py-14 text-center">

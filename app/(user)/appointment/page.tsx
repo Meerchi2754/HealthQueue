@@ -1,6 +1,6 @@
 "use client";
 import DateTimePicker from "@/component/DateTimePicker";
-import Loading from "@/component/loading";
+import { SlotPickerSkeleton } from "@/component/skeletons/patient";
 import { addDays, clinicToday, slotStart } from "@/utils/clinicTime";
 import { dayText } from "@/utils/dayText";
 import { initials } from "@/utils/initials";
@@ -138,7 +138,7 @@ export default function AppointmentPage() {
         Choose a doctor, then pick a day and time that suit you.
       </p>
 
-      {loading && <Loading />}
+      {loading && <SlotPickerSkeleton />}
 
       {!loading && failed && (
         <div className="rounded-2xl border border-slate-200 bg-white px-6 py-14 text-center">

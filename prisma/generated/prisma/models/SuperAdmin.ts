@@ -39,6 +39,7 @@ export type SuperAdminMinAggregateOutputType = {
   name: string | null
   email: string | null
   password: string | null
+  isActive: boolean | null
   createdAt: Date | null
 }
 
@@ -47,6 +48,7 @@ export type SuperAdminMaxAggregateOutputType = {
   name: string | null
   email: string | null
   password: string | null
+  isActive: boolean | null
   createdAt: Date | null
 }
 
@@ -55,6 +57,7 @@ export type SuperAdminCountAggregateOutputType = {
   name: number
   email: number
   password: number
+  isActive: number
   createdAt: number
   _all: number
 }
@@ -73,6 +76,7 @@ export type SuperAdminMinAggregateInputType = {
   name?: true
   email?: true
   password?: true
+  isActive?: true
   createdAt?: true
 }
 
@@ -81,6 +85,7 @@ export type SuperAdminMaxAggregateInputType = {
   name?: true
   email?: true
   password?: true
+  isActive?: true
   createdAt?: true
 }
 
@@ -89,6 +94,7 @@ export type SuperAdminCountAggregateInputType = {
   name?: true
   email?: true
   password?: true
+  isActive?: true
   createdAt?: true
   _all?: true
 }
@@ -184,6 +190,7 @@ export type SuperAdminGroupByOutputType = {
   name: string
   email: string
   password: string
+  isActive: boolean
   createdAt: Date
   _count: SuperAdminCountAggregateOutputType | null
   _avg: SuperAdminAvgAggregateOutputType | null
@@ -215,6 +222,7 @@ export type SuperAdminWhereInput = {
   name?: Prisma.StringFilter<"SuperAdmin"> | string
   email?: Prisma.StringFilter<"SuperAdmin"> | string
   password?: Prisma.StringFilter<"SuperAdmin"> | string
+  isActive?: Prisma.BoolFilter<"SuperAdmin"> | boolean
   createdAt?: Prisma.DateTimeFilter<"SuperAdmin"> | Date | string
 }
 
@@ -223,6 +231,7 @@ export type SuperAdminOrderByWithRelationInput = {
   name?: Prisma.SortOrder
   email?: Prisma.SortOrder
   password?: Prisma.SortOrder
+  isActive?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -234,6 +243,7 @@ export type SuperAdminWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.SuperAdminWhereInput | Prisma.SuperAdminWhereInput[]
   name?: Prisma.StringFilter<"SuperAdmin"> | string
   password?: Prisma.StringFilter<"SuperAdmin"> | string
+  isActive?: Prisma.BoolFilter<"SuperAdmin"> | boolean
   createdAt?: Prisma.DateTimeFilter<"SuperAdmin"> | Date | string
 }, "id" | "email">
 
@@ -242,6 +252,7 @@ export type SuperAdminOrderByWithAggregationInput = {
   name?: Prisma.SortOrder
   email?: Prisma.SortOrder
   password?: Prisma.SortOrder
+  isActive?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.SuperAdminCountOrderByAggregateInput
   _avg?: Prisma.SuperAdminAvgOrderByAggregateInput
@@ -258,6 +269,7 @@ export type SuperAdminScalarWhereWithAggregatesInput = {
   name?: Prisma.StringWithAggregatesFilter<"SuperAdmin"> | string
   email?: Prisma.StringWithAggregatesFilter<"SuperAdmin"> | string
   password?: Prisma.StringWithAggregatesFilter<"SuperAdmin"> | string
+  isActive?: Prisma.BoolWithAggregatesFilter<"SuperAdmin"> | boolean
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"SuperAdmin"> | Date | string
 }
 
@@ -265,6 +277,7 @@ export type SuperAdminCreateInput = {
   name: string
   email: string
   password: string
+  isActive?: boolean
   createdAt?: Date | string
 }
 
@@ -273,6 +286,7 @@ export type SuperAdminUncheckedCreateInput = {
   name: string
   email: string
   password: string
+  isActive?: boolean
   createdAt?: Date | string
 }
 
@@ -280,6 +294,7 @@ export type SuperAdminUpdateInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
   password?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -288,6 +303,7 @@ export type SuperAdminUncheckedUpdateInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
   password?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -296,6 +312,7 @@ export type SuperAdminCreateManyInput = {
   name: string
   email: string
   password: string
+  isActive?: boolean
   createdAt?: Date | string
 }
 
@@ -303,6 +320,7 @@ export type SuperAdminUpdateManyMutationInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
   password?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -311,6 +329,7 @@ export type SuperAdminUncheckedUpdateManyInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
   password?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -319,6 +338,7 @@ export type SuperAdminCountOrderByAggregateInput = {
   name?: Prisma.SortOrder
   email?: Prisma.SortOrder
   password?: Prisma.SortOrder
+  isActive?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -331,6 +351,7 @@ export type SuperAdminMaxOrderByAggregateInput = {
   name?: Prisma.SortOrder
   email?: Prisma.SortOrder
   password?: Prisma.SortOrder
+  isActive?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -339,6 +360,7 @@ export type SuperAdminMinOrderByAggregateInput = {
   name?: Prisma.SortOrder
   email?: Prisma.SortOrder
   password?: Prisma.SortOrder
+  isActive?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -353,6 +375,7 @@ export type SuperAdminSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   name?: boolean
   email?: boolean
   password?: boolean
+  isActive?: boolean
   createdAt?: boolean
 }, ExtArgs["result"]["superAdmin"]>
 
@@ -361,6 +384,7 @@ export type SuperAdminSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ex
   name?: boolean
   email?: boolean
   password?: boolean
+  isActive?: boolean
   createdAt?: boolean
 }, ExtArgs["result"]["superAdmin"]>
 
@@ -369,6 +393,7 @@ export type SuperAdminSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ex
   name?: boolean
   email?: boolean
   password?: boolean
+  isActive?: boolean
   createdAt?: boolean
 }, ExtArgs["result"]["superAdmin"]>
 
@@ -377,10 +402,11 @@ export type SuperAdminSelectScalar = {
   name?: boolean
   email?: boolean
   password?: boolean
+  isActive?: boolean
   createdAt?: boolean
 }
 
-export type SuperAdminOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "email" | "password" | "createdAt", ExtArgs["result"]["superAdmin"]>
+export type SuperAdminOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "email" | "password" | "isActive" | "createdAt", ExtArgs["result"]["superAdmin"]>
 
 export type $SuperAdminPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "SuperAdmin"
@@ -390,6 +416,10 @@ export type $SuperAdminPayload<ExtArgs extends runtime.Types.Extensions.Internal
     name: string
     email: string
     password: string
+    /**
+     * Paused superadmins cannot log in
+     */
+    isActive: boolean
     createdAt: Date
   }, ExtArgs["result"]["superAdmin"]>
   composites: {}
@@ -818,6 +848,7 @@ export interface SuperAdminFieldRefs {
   readonly name: Prisma.FieldRef<"SuperAdmin", 'String'>
   readonly email: Prisma.FieldRef<"SuperAdmin", 'String'>
   readonly password: Prisma.FieldRef<"SuperAdmin", 'String'>
+  readonly isActive: Prisma.FieldRef<"SuperAdmin", 'Boolean'>
   readonly createdAt: Prisma.FieldRef<"SuperAdmin", 'DateTime'>
 }
     

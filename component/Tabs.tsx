@@ -1,6 +1,6 @@
 "use client";
 
-import { flow } from "@/utils/fluidMove";
+import { glide } from "@/utils/fluidMove";
 import { useRef, useState } from "react";
 
 type Tab = { id: string; label: string; content: React.ReactNode };
@@ -33,7 +33,7 @@ export default function Tabs({
       // Read first: after a quick second click, start from where the pill is now
       const from = { left: pill.offsetLeft, width: pill.offsetWidth };
       pill.getAnimations().forEach((animation) => animation.cancel());
-      flow(pill, from, { left: button.offsetLeft, width: button.offsetWidth });
+      glide(pill, from, { left: button.offsetLeft, width: button.offsetWidth });
     }
     setSelected(index);
     // Reloading the page opens the same tab again
@@ -66,7 +66,7 @@ export default function Tabs({
           maxWidth: `${tabs.length * 12}rem`,
         }}
       >
-        {/* The white pill flows behind the selected label */}
+        {/* The white pill slides behind the selected label */}
         <span
           ref={pillRef}
           aria-hidden="true"
@@ -89,7 +89,7 @@ export default function Tabs({
             aria-controls={`panel-${tab.id}`}
             tabIndex={index === selected ? 0 : -1}
             onClick={() => select(index)}
-            className={`relative h-11 cursor-pointer rounded-xl px-2 text-sm font-medium transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-blue-700 sm:text-base ${
+            className={`relative h-11 cursor-pointer rounded-xl px-2 text-sm font-medium transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-blue-700 sm:text-base ${
               index === selected
                 ? "text-slate-900"
                 : "text-slate-600 hover:text-slate-900"
