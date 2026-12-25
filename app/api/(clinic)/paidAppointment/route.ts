@@ -1,9 +1,11 @@
 import { getClinicUser } from "@/utils/getClinicUser";
 import prisma from "@/lib/prisma";
+import { ofClinic } from "@/utils/ofClinic";
 import { NextResponse } from "next/server";
 
 export async function GET() {
-  if (!(await getClinicUser())) {
+  const clinic = await getClinicUser();
+  if (!clinic) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
@@ -12,6 +14,7 @@ export async function GET() {
       where: {
         paymentStatus: "PAID",
         status: "CONFIRMED",
+        ...ofClinic(clinic.id),
       },
       select: {
         id: true,

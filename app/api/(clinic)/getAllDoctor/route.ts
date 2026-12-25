@@ -3,12 +3,13 @@ import { getAllDoctor } from "@/services/users/getAllDoctor";
 import { NextResponse } from "next/server";
 
 export async function GET() {
-  if (!(await getClinicUser())) {
+  const clinic = await getClinicUser();
+  if (!clinic) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
   try {
-    const allDoctor = await getAllDoctor();
+    const allDoctor = await getAllDoctor(clinic.id);
     if (!allDoctor) {
       return NextResponse.json(
         { message: "Error to fetch Doctor Details." },

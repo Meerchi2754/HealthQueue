@@ -15,11 +15,15 @@ model Users {
   password      String
   phonenumber   String?
   role          Role           @default(PATIENT)
+  /// False once a superadmin has deactivated the account
+  isActive      Boolean        @default(true)
   doctorDetails DoctorDetails?
 
   patientAppointments Appointment[] @relation("PatientAppointments")
   doctorAppointments  Appointment[] @relation("DoctorAppointments")
   appointments        Appointment[]
+  /// The doctors of this clinic, for clinic accounts
+  clinicDoctors       DoctorDetails[] @relation("ClinicDoctors")
   createdAt           DateTime      @default(now())
 }
 
@@ -38,6 +42,20 @@ model DoctorDetails {
   /// Single dates without bookings, as YYYY-MM-DD
   daysOff     String[] @default([])
   user        Users    @relation(fields: [doctorId], references: [id])
+  /// The clinic account this doctor belongs to
+  clinicId    Int?
+  clinic      Users?   @relation("ClinicDoctors", fields: [clinicId], references: [id])
+
+  @@index([clinicId])
+}
+
+/// People who run the platform. Kept apart from Users, with their own login
+model SuperAdmin {
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String   @unique
+  password  String
+  createdAt DateTime @default(now())
 }
 
 model Appointment {

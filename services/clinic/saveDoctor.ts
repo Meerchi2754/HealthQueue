@@ -23,7 +23,7 @@ function toDetails(input: CreateDoctorInput | UpdateDoctorInput) {
   };
 }
 
-export async function createDoctor(input: CreateDoctorInput) {
+export async function createDoctor(input: CreateDoctorInput, clinicId: number) {
   return prisma.users.create({
     data: {
       name: input.name,
@@ -31,22 +31,26 @@ export async function createDoctor(input: CreateDoctorInput) {
       phonenumber: input.phonenumber || null,
       password: await bcrypt.hash(input.password, 10),
       role: "DOCTOR",
-      doctorDetails: { create: toDetails(input) },
+      doctorDetails: { create: { ...toDetails(input), clinicId } },
     },
     select: { id: true },
   });
 }
 
-export async function updateDoctor(input: UpdateDoctorInput) {
+export async function updateDoctor(input: UpdateDoctorInput, clinicId: number) {
   const details = toDetails(input);
   return prisma.users.update({
-    // The role check stops this from editing patients or clinic accounts
-    where: { id: input.doctorId, role: "DOCTOR" },
+    // Only this clinic's own doctors, never patients or clinic accounts
+    where: {
+      id: input.doctorId,
+      role: "DOCTOR",
+      doctorDetails: { clinicId },
+    },
     data: {
       name: input.name,
       email: input.email,
       phonenumber: input.phonenumber || null,
-      doctorDetails: { upsert: { create: details, update: details } },
+      doctorDetails: { update: details },
     },
     select: { id: true },
   });

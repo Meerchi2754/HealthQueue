@@ -1,10 +1,12 @@
 import prisma from "@/lib/prisma";
+import { ofClinic } from "@/utils/ofClinic";
 
-/** Money from paid bookings that were not cancelled, in rupees. */
-export async function revenueConfirm() {
+/** The clinic's money from paid bookings that were not cancelled, in rupees. */
+export async function revenueConfirm(clinicId: number) {
   const kept = {
     paymentStatus: "PAID",
     status: { not: "REJECTED" },
+    ...ofClinic(clinicId),
   } as const;
   const [online, cash] = await Promise.all([
     prisma.payment.aggregate({

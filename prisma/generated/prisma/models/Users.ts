@@ -41,6 +41,7 @@ export type UsersMinAggregateOutputType = {
   password: string | null
   phonenumber: string | null
   role: $Enums.Role | null
+  isActive: boolean | null
   createdAt: Date | null
 }
 
@@ -51,6 +52,7 @@ export type UsersMaxAggregateOutputType = {
   password: string | null
   phonenumber: string | null
   role: $Enums.Role | null
+  isActive: boolean | null
   createdAt: Date | null
 }
 
@@ -61,6 +63,7 @@ export type UsersCountAggregateOutputType = {
   password: number
   phonenumber: number
   role: number
+  isActive: number
   createdAt: number
   _all: number
 }
@@ -81,6 +84,7 @@ export type UsersMinAggregateInputType = {
   password?: true
   phonenumber?: true
   role?: true
+  isActive?: true
   createdAt?: true
 }
 
@@ -91,6 +95,7 @@ export type UsersMaxAggregateInputType = {
   password?: true
   phonenumber?: true
   role?: true
+  isActive?: true
   createdAt?: true
 }
 
@@ -101,6 +106,7 @@ export type UsersCountAggregateInputType = {
   password?: true
   phonenumber?: true
   role?: true
+  isActive?: true
   createdAt?: true
   _all?: true
 }
@@ -198,6 +204,7 @@ export type UsersGroupByOutputType = {
   password: string
   phonenumber: string | null
   role: $Enums.Role
+  isActive: boolean
   createdAt: Date
   _count: UsersCountAggregateOutputType | null
   _avg: UsersAvgAggregateOutputType | null
@@ -231,11 +238,13 @@ export type UsersWhereInput = {
   password?: Prisma.StringFilter<"Users"> | string
   phonenumber?: Prisma.StringNullableFilter<"Users"> | string | null
   role?: Prisma.EnumRoleFilter<"Users"> | $Enums.Role
+  isActive?: Prisma.BoolFilter<"Users"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Users"> | Date | string
   doctorDetails?: Prisma.XOR<Prisma.DoctorDetailsNullableScalarRelationFilter, Prisma.DoctorDetailsWhereInput> | null
   patientAppointments?: Prisma.AppointmentListRelationFilter
   doctorAppointments?: Prisma.AppointmentListRelationFilter
   appointments?: Prisma.AppointmentListRelationFilter
+  clinicDoctors?: Prisma.DoctorDetailsListRelationFilter
 }
 
 export type UsersOrderByWithRelationInput = {
@@ -245,11 +254,13 @@ export type UsersOrderByWithRelationInput = {
   password?: Prisma.SortOrder
   phonenumber?: Prisma.SortOrderInput | Prisma.SortOrder
   role?: Prisma.SortOrder
+  isActive?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   doctorDetails?: Prisma.DoctorDetailsOrderByWithRelationInput
   patientAppointments?: Prisma.AppointmentOrderByRelationAggregateInput
   doctorAppointments?: Prisma.AppointmentOrderByRelationAggregateInput
   appointments?: Prisma.AppointmentOrderByRelationAggregateInput
+  clinicDoctors?: Prisma.DoctorDetailsOrderByRelationAggregateInput
 }
 
 export type UsersWhereUniqueInput = Prisma.AtLeast<{
@@ -262,11 +273,13 @@ export type UsersWhereUniqueInput = Prisma.AtLeast<{
   password?: Prisma.StringFilter<"Users"> | string
   phonenumber?: Prisma.StringNullableFilter<"Users"> | string | null
   role?: Prisma.EnumRoleFilter<"Users"> | $Enums.Role
+  isActive?: Prisma.BoolFilter<"Users"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Users"> | Date | string
   doctorDetails?: Prisma.XOR<Prisma.DoctorDetailsNullableScalarRelationFilter, Prisma.DoctorDetailsWhereInput> | null
   patientAppointments?: Prisma.AppointmentListRelationFilter
   doctorAppointments?: Prisma.AppointmentListRelationFilter
   appointments?: Prisma.AppointmentListRelationFilter
+  clinicDoctors?: Prisma.DoctorDetailsListRelationFilter
 }, "id" | "id" | "email">
 
 export type UsersOrderByWithAggregationInput = {
@@ -276,6 +289,7 @@ export type UsersOrderByWithAggregationInput = {
   password?: Prisma.SortOrder
   phonenumber?: Prisma.SortOrderInput | Prisma.SortOrder
   role?: Prisma.SortOrder
+  isActive?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.UsersCountOrderByAggregateInput
   _avg?: Prisma.UsersAvgOrderByAggregateInput
@@ -294,6 +308,7 @@ export type UsersScalarWhereWithAggregatesInput = {
   password?: Prisma.StringWithAggregatesFilter<"Users"> | string
   phonenumber?: Prisma.StringNullableWithAggregatesFilter<"Users"> | string | null
   role?: Prisma.EnumRoleWithAggregatesFilter<"Users"> | $Enums.Role
+  isActive?: Prisma.BoolWithAggregatesFilter<"Users"> | boolean
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Users"> | Date | string
 }
 
@@ -303,11 +318,13 @@ export type UsersCreateInput = {
   password: string
   phonenumber?: string | null
   role?: $Enums.Role
+  isActive?: boolean
   createdAt?: Date | string
   doctorDetails?: Prisma.DoctorDetailsCreateNestedOneWithoutUserInput
   patientAppointments?: Prisma.AppointmentCreateNestedManyWithoutPatientInput
   doctorAppointments?: Prisma.AppointmentCreateNestedManyWithoutDoctorInput
   appointments?: Prisma.AppointmentCreateNestedManyWithoutUsersInput
+  clinicDoctors?: Prisma.DoctorDetailsCreateNestedManyWithoutClinicInput
 }
 
 export type UsersUncheckedCreateInput = {
@@ -317,11 +334,13 @@ export type UsersUncheckedCreateInput = {
   password: string
   phonenumber?: string | null
   role?: $Enums.Role
+  isActive?: boolean
   createdAt?: Date | string
   doctorDetails?: Prisma.DoctorDetailsUncheckedCreateNestedOneWithoutUserInput
   patientAppointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutPatientInput
   doctorAppointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutDoctorInput
   appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutUsersInput
+  clinicDoctors?: Prisma.DoctorDetailsUncheckedCreateNestedManyWithoutClinicInput
 }
 
 export type UsersUpdateInput = {
@@ -330,11 +349,13 @@ export type UsersUpdateInput = {
   password?: Prisma.StringFieldUpdateOperationsInput | string
   phonenumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   doctorDetails?: Prisma.DoctorDetailsUpdateOneWithoutUserNestedInput
   patientAppointments?: Prisma.AppointmentUpdateManyWithoutPatientNestedInput
   doctorAppointments?: Prisma.AppointmentUpdateManyWithoutDoctorNestedInput
   appointments?: Prisma.AppointmentUpdateManyWithoutUsersNestedInput
+  clinicDoctors?: Prisma.DoctorDetailsUpdateManyWithoutClinicNestedInput
 }
 
 export type UsersUncheckedUpdateInput = {
@@ -344,11 +365,13 @@ export type UsersUncheckedUpdateInput = {
   password?: Prisma.StringFieldUpdateOperationsInput | string
   phonenumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   doctorDetails?: Prisma.DoctorDetailsUncheckedUpdateOneWithoutUserNestedInput
   patientAppointments?: Prisma.AppointmentUncheckedUpdateManyWithoutPatientNestedInput
   doctorAppointments?: Prisma.AppointmentUncheckedUpdateManyWithoutDoctorNestedInput
   appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutUsersNestedInput
+  clinicDoctors?: Prisma.DoctorDetailsUncheckedUpdateManyWithoutClinicNestedInput
 }
 
 export type UsersCreateManyInput = {
@@ -358,6 +381,7 @@ export type UsersCreateManyInput = {
   password: string
   phonenumber?: string | null
   role?: $Enums.Role
+  isActive?: boolean
   createdAt?: Date | string
 }
 
@@ -367,6 +391,7 @@ export type UsersUpdateManyMutationInput = {
   password?: Prisma.StringFieldUpdateOperationsInput | string
   phonenumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -377,6 +402,7 @@ export type UsersUncheckedUpdateManyInput = {
   password?: Prisma.StringFieldUpdateOperationsInput | string
   phonenumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -387,6 +413,7 @@ export type UsersCountOrderByAggregateInput = {
   password?: Prisma.SortOrder
   phonenumber?: Prisma.SortOrder
   role?: Prisma.SortOrder
+  isActive?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -401,6 +428,7 @@ export type UsersMaxOrderByAggregateInput = {
   password?: Prisma.SortOrder
   phonenumber?: Prisma.SortOrder
   role?: Prisma.SortOrder
+  isActive?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -411,6 +439,7 @@ export type UsersMinOrderByAggregateInput = {
   password?: Prisma.SortOrder
   phonenumber?: Prisma.SortOrder
   role?: Prisma.SortOrder
+  isActive?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -440,6 +469,10 @@ export type EnumRoleFieldUpdateOperationsInput = {
   set?: $Enums.Role
 }
 
+export type BoolFieldUpdateOperationsInput = {
+  set?: boolean
+}
+
 export type DateTimeFieldUpdateOperationsInput = {
   set?: Date | string
 }
@@ -458,12 +491,28 @@ export type UsersCreateNestedOneWithoutDoctorDetailsInput = {
   connect?: Prisma.UsersWhereUniqueInput
 }
 
+export type UsersCreateNestedOneWithoutClinicDoctorsInput = {
+  create?: Prisma.XOR<Prisma.UsersCreateWithoutClinicDoctorsInput, Prisma.UsersUncheckedCreateWithoutClinicDoctorsInput>
+  connectOrCreate?: Prisma.UsersCreateOrConnectWithoutClinicDoctorsInput
+  connect?: Prisma.UsersWhereUniqueInput
+}
+
 export type UsersUpdateOneRequiredWithoutDoctorDetailsNestedInput = {
   create?: Prisma.XOR<Prisma.UsersCreateWithoutDoctorDetailsInput, Prisma.UsersUncheckedCreateWithoutDoctorDetailsInput>
   connectOrCreate?: Prisma.UsersCreateOrConnectWithoutDoctorDetailsInput
   upsert?: Prisma.UsersUpsertWithoutDoctorDetailsInput
   connect?: Prisma.UsersWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.UsersUpdateToOneWithWhereWithoutDoctorDetailsInput, Prisma.UsersUpdateWithoutDoctorDetailsInput>, Prisma.UsersUncheckedUpdateWithoutDoctorDetailsInput>
+}
+
+export type UsersUpdateOneWithoutClinicDoctorsNestedInput = {
+  create?: Prisma.XOR<Prisma.UsersCreateWithoutClinicDoctorsInput, Prisma.UsersUncheckedCreateWithoutClinicDoctorsInput>
+  connectOrCreate?: Prisma.UsersCreateOrConnectWithoutClinicDoctorsInput
+  upsert?: Prisma.UsersUpsertWithoutClinicDoctorsInput
+  disconnect?: Prisma.UsersWhereInput | boolean
+  delete?: Prisma.UsersWhereInput | boolean
+  connect?: Prisma.UsersWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UsersUpdateToOneWithWhereWithoutClinicDoctorsInput, Prisma.UsersUpdateWithoutClinicDoctorsInput>, Prisma.UsersUncheckedUpdateWithoutClinicDoctorsInput>
 }
 
 export type UsersCreateNestedOneWithoutPatientAppointmentsInput = {
@@ -516,10 +565,12 @@ export type UsersCreateWithoutDoctorDetailsInput = {
   password: string
   phonenumber?: string | null
   role?: $Enums.Role
+  isActive?: boolean
   createdAt?: Date | string
   patientAppointments?: Prisma.AppointmentCreateNestedManyWithoutPatientInput
   doctorAppointments?: Prisma.AppointmentCreateNestedManyWithoutDoctorInput
   appointments?: Prisma.AppointmentCreateNestedManyWithoutUsersInput
+  clinicDoctors?: Prisma.DoctorDetailsCreateNestedManyWithoutClinicInput
 }
 
 export type UsersUncheckedCreateWithoutDoctorDetailsInput = {
@@ -529,15 +580,51 @@ export type UsersUncheckedCreateWithoutDoctorDetailsInput = {
   password: string
   phonenumber?: string | null
   role?: $Enums.Role
+  isActive?: boolean
   createdAt?: Date | string
   patientAppointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutPatientInput
   doctorAppointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutDoctorInput
   appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutUsersInput
+  clinicDoctors?: Prisma.DoctorDetailsUncheckedCreateNestedManyWithoutClinicInput
 }
 
 export type UsersCreateOrConnectWithoutDoctorDetailsInput = {
   where: Prisma.UsersWhereUniqueInput
   create: Prisma.XOR<Prisma.UsersCreateWithoutDoctorDetailsInput, Prisma.UsersUncheckedCreateWithoutDoctorDetailsInput>
+}
+
+export type UsersCreateWithoutClinicDoctorsInput = {
+  name: string
+  email: string
+  password: string
+  phonenumber?: string | null
+  role?: $Enums.Role
+  isActive?: boolean
+  createdAt?: Date | string
+  doctorDetails?: Prisma.DoctorDetailsCreateNestedOneWithoutUserInput
+  patientAppointments?: Prisma.AppointmentCreateNestedManyWithoutPatientInput
+  doctorAppointments?: Prisma.AppointmentCreateNestedManyWithoutDoctorInput
+  appointments?: Prisma.AppointmentCreateNestedManyWithoutUsersInput
+}
+
+export type UsersUncheckedCreateWithoutClinicDoctorsInput = {
+  id?: number
+  name: string
+  email: string
+  password: string
+  phonenumber?: string | null
+  role?: $Enums.Role
+  isActive?: boolean
+  createdAt?: Date | string
+  doctorDetails?: Prisma.DoctorDetailsUncheckedCreateNestedOneWithoutUserInput
+  patientAppointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutPatientInput
+  doctorAppointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutDoctorInput
+  appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutUsersInput
+}
+
+export type UsersCreateOrConnectWithoutClinicDoctorsInput = {
+  where: Prisma.UsersWhereUniqueInput
+  create: Prisma.XOR<Prisma.UsersCreateWithoutClinicDoctorsInput, Prisma.UsersUncheckedCreateWithoutClinicDoctorsInput>
 }
 
 export type UsersUpsertWithoutDoctorDetailsInput = {
@@ -557,10 +644,12 @@ export type UsersUpdateWithoutDoctorDetailsInput = {
   password?: Prisma.StringFieldUpdateOperationsInput | string
   phonenumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   patientAppointments?: Prisma.AppointmentUpdateManyWithoutPatientNestedInput
   doctorAppointments?: Prisma.AppointmentUpdateManyWithoutDoctorNestedInput
   appointments?: Prisma.AppointmentUpdateManyWithoutUsersNestedInput
+  clinicDoctors?: Prisma.DoctorDetailsUpdateManyWithoutClinicNestedInput
 }
 
 export type UsersUncheckedUpdateWithoutDoctorDetailsInput = {
@@ -570,7 +659,49 @@ export type UsersUncheckedUpdateWithoutDoctorDetailsInput = {
   password?: Prisma.StringFieldUpdateOperationsInput | string
   phonenumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  patientAppointments?: Prisma.AppointmentUncheckedUpdateManyWithoutPatientNestedInput
+  doctorAppointments?: Prisma.AppointmentUncheckedUpdateManyWithoutDoctorNestedInput
+  appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutUsersNestedInput
+  clinicDoctors?: Prisma.DoctorDetailsUncheckedUpdateManyWithoutClinicNestedInput
+}
+
+export type UsersUpsertWithoutClinicDoctorsInput = {
+  update: Prisma.XOR<Prisma.UsersUpdateWithoutClinicDoctorsInput, Prisma.UsersUncheckedUpdateWithoutClinicDoctorsInput>
+  create: Prisma.XOR<Prisma.UsersCreateWithoutClinicDoctorsInput, Prisma.UsersUncheckedCreateWithoutClinicDoctorsInput>
+  where?: Prisma.UsersWhereInput
+}
+
+export type UsersUpdateToOneWithWhereWithoutClinicDoctorsInput = {
+  where?: Prisma.UsersWhereInput
+  data: Prisma.XOR<Prisma.UsersUpdateWithoutClinicDoctorsInput, Prisma.UsersUncheckedUpdateWithoutClinicDoctorsInput>
+}
+
+export type UsersUpdateWithoutClinicDoctorsInput = {
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  phonenumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  doctorDetails?: Prisma.DoctorDetailsUpdateOneWithoutUserNestedInput
+  patientAppointments?: Prisma.AppointmentUpdateManyWithoutPatientNestedInput
+  doctorAppointments?: Prisma.AppointmentUpdateManyWithoutDoctorNestedInput
+  appointments?: Prisma.AppointmentUpdateManyWithoutUsersNestedInput
+}
+
+export type UsersUncheckedUpdateWithoutClinicDoctorsInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  phonenumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  doctorDetails?: Prisma.DoctorDetailsUncheckedUpdateOneWithoutUserNestedInput
   patientAppointments?: Prisma.AppointmentUncheckedUpdateManyWithoutPatientNestedInput
   doctorAppointments?: Prisma.AppointmentUncheckedUpdateManyWithoutDoctorNestedInput
   appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutUsersNestedInput
@@ -582,10 +713,12 @@ export type UsersCreateWithoutPatientAppointmentsInput = {
   password: string
   phonenumber?: string | null
   role?: $Enums.Role
+  isActive?: boolean
   createdAt?: Date | string
   doctorDetails?: Prisma.DoctorDetailsCreateNestedOneWithoutUserInput
   doctorAppointments?: Prisma.AppointmentCreateNestedManyWithoutDoctorInput
   appointments?: Prisma.AppointmentCreateNestedManyWithoutUsersInput
+  clinicDoctors?: Prisma.DoctorDetailsCreateNestedManyWithoutClinicInput
 }
 
 export type UsersUncheckedCreateWithoutPatientAppointmentsInput = {
@@ -595,10 +728,12 @@ export type UsersUncheckedCreateWithoutPatientAppointmentsInput = {
   password: string
   phonenumber?: string | null
   role?: $Enums.Role
+  isActive?: boolean
   createdAt?: Date | string
   doctorDetails?: Prisma.DoctorDetailsUncheckedCreateNestedOneWithoutUserInput
   doctorAppointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutDoctorInput
   appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutUsersInput
+  clinicDoctors?: Prisma.DoctorDetailsUncheckedCreateNestedManyWithoutClinicInput
 }
 
 export type UsersCreateOrConnectWithoutPatientAppointmentsInput = {
@@ -612,10 +747,12 @@ export type UsersCreateWithoutDoctorAppointmentsInput = {
   password: string
   phonenumber?: string | null
   role?: $Enums.Role
+  isActive?: boolean
   createdAt?: Date | string
   doctorDetails?: Prisma.DoctorDetailsCreateNestedOneWithoutUserInput
   patientAppointments?: Prisma.AppointmentCreateNestedManyWithoutPatientInput
   appointments?: Prisma.AppointmentCreateNestedManyWithoutUsersInput
+  clinicDoctors?: Prisma.DoctorDetailsCreateNestedManyWithoutClinicInput
 }
 
 export type UsersUncheckedCreateWithoutDoctorAppointmentsInput = {
@@ -625,10 +762,12 @@ export type UsersUncheckedCreateWithoutDoctorAppointmentsInput = {
   password: string
   phonenumber?: string | null
   role?: $Enums.Role
+  isActive?: boolean
   createdAt?: Date | string
   doctorDetails?: Prisma.DoctorDetailsUncheckedCreateNestedOneWithoutUserInput
   patientAppointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutPatientInput
   appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutUsersInput
+  clinicDoctors?: Prisma.DoctorDetailsUncheckedCreateNestedManyWithoutClinicInput
 }
 
 export type UsersCreateOrConnectWithoutDoctorAppointmentsInput = {
@@ -642,10 +781,12 @@ export type UsersCreateWithoutAppointmentsInput = {
   password: string
   phonenumber?: string | null
   role?: $Enums.Role
+  isActive?: boolean
   createdAt?: Date | string
   doctorDetails?: Prisma.DoctorDetailsCreateNestedOneWithoutUserInput
   patientAppointments?: Prisma.AppointmentCreateNestedManyWithoutPatientInput
   doctorAppointments?: Prisma.AppointmentCreateNestedManyWithoutDoctorInput
+  clinicDoctors?: Prisma.DoctorDetailsCreateNestedManyWithoutClinicInput
 }
 
 export type UsersUncheckedCreateWithoutAppointmentsInput = {
@@ -655,10 +796,12 @@ export type UsersUncheckedCreateWithoutAppointmentsInput = {
   password: string
   phonenumber?: string | null
   role?: $Enums.Role
+  isActive?: boolean
   createdAt?: Date | string
   doctorDetails?: Prisma.DoctorDetailsUncheckedCreateNestedOneWithoutUserInput
   patientAppointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutPatientInput
   doctorAppointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutDoctorInput
+  clinicDoctors?: Prisma.DoctorDetailsUncheckedCreateNestedManyWithoutClinicInput
 }
 
 export type UsersCreateOrConnectWithoutAppointmentsInput = {
@@ -683,10 +826,12 @@ export type UsersUpdateWithoutPatientAppointmentsInput = {
   password?: Prisma.StringFieldUpdateOperationsInput | string
   phonenumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   doctorDetails?: Prisma.DoctorDetailsUpdateOneWithoutUserNestedInput
   doctorAppointments?: Prisma.AppointmentUpdateManyWithoutDoctorNestedInput
   appointments?: Prisma.AppointmentUpdateManyWithoutUsersNestedInput
+  clinicDoctors?: Prisma.DoctorDetailsUpdateManyWithoutClinicNestedInput
 }
 
 export type UsersUncheckedUpdateWithoutPatientAppointmentsInput = {
@@ -696,10 +841,12 @@ export type UsersUncheckedUpdateWithoutPatientAppointmentsInput = {
   password?: Prisma.StringFieldUpdateOperationsInput | string
   phonenumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   doctorDetails?: Prisma.DoctorDetailsUncheckedUpdateOneWithoutUserNestedInput
   doctorAppointments?: Prisma.AppointmentUncheckedUpdateManyWithoutDoctorNestedInput
   appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutUsersNestedInput
+  clinicDoctors?: Prisma.DoctorDetailsUncheckedUpdateManyWithoutClinicNestedInput
 }
 
 export type UsersUpsertWithoutDoctorAppointmentsInput = {
@@ -719,10 +866,12 @@ export type UsersUpdateWithoutDoctorAppointmentsInput = {
   password?: Prisma.StringFieldUpdateOperationsInput | string
   phonenumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   doctorDetails?: Prisma.DoctorDetailsUpdateOneWithoutUserNestedInput
   patientAppointments?: Prisma.AppointmentUpdateManyWithoutPatientNestedInput
   appointments?: Prisma.AppointmentUpdateManyWithoutUsersNestedInput
+  clinicDoctors?: Prisma.DoctorDetailsUpdateManyWithoutClinicNestedInput
 }
 
 export type UsersUncheckedUpdateWithoutDoctorAppointmentsInput = {
@@ -732,10 +881,12 @@ export type UsersUncheckedUpdateWithoutDoctorAppointmentsInput = {
   password?: Prisma.StringFieldUpdateOperationsInput | string
   phonenumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   doctorDetails?: Prisma.DoctorDetailsUncheckedUpdateOneWithoutUserNestedInput
   patientAppointments?: Prisma.AppointmentUncheckedUpdateManyWithoutPatientNestedInput
   appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutUsersNestedInput
+  clinicDoctors?: Prisma.DoctorDetailsUncheckedUpdateManyWithoutClinicNestedInput
 }
 
 export type UsersUpsertWithoutAppointmentsInput = {
@@ -755,10 +906,12 @@ export type UsersUpdateWithoutAppointmentsInput = {
   password?: Prisma.StringFieldUpdateOperationsInput | string
   phonenumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   doctorDetails?: Prisma.DoctorDetailsUpdateOneWithoutUserNestedInput
   patientAppointments?: Prisma.AppointmentUpdateManyWithoutPatientNestedInput
   doctorAppointments?: Prisma.AppointmentUpdateManyWithoutDoctorNestedInput
+  clinicDoctors?: Prisma.DoctorDetailsUpdateManyWithoutClinicNestedInput
 }
 
 export type UsersUncheckedUpdateWithoutAppointmentsInput = {
@@ -768,10 +921,12 @@ export type UsersUncheckedUpdateWithoutAppointmentsInput = {
   password?: Prisma.StringFieldUpdateOperationsInput | string
   phonenumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   doctorDetails?: Prisma.DoctorDetailsUncheckedUpdateOneWithoutUserNestedInput
   patientAppointments?: Prisma.AppointmentUncheckedUpdateManyWithoutPatientNestedInput
   doctorAppointments?: Prisma.AppointmentUncheckedUpdateManyWithoutDoctorNestedInput
+  clinicDoctors?: Prisma.DoctorDetailsUncheckedUpdateManyWithoutClinicNestedInput
 }
 
 
@@ -783,12 +938,14 @@ export type UsersCountOutputType = {
   patientAppointments: number
   doctorAppointments: number
   appointments: number
+  clinicDoctors: number
 }
 
 export type UsersCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   patientAppointments?: boolean | UsersCountOutputTypeCountPatientAppointmentsArgs
   doctorAppointments?: boolean | UsersCountOutputTypeCountDoctorAppointmentsArgs
   appointments?: boolean | UsersCountOutputTypeCountAppointmentsArgs
+  clinicDoctors?: boolean | UsersCountOutputTypeCountClinicDoctorsArgs
 }
 
 /**
@@ -822,6 +979,13 @@ export type UsersCountOutputTypeCountAppointmentsArgs<ExtArgs extends runtime.Ty
   where?: Prisma.AppointmentWhereInput
 }
 
+/**
+ * UsersCountOutputType without action
+ */
+export type UsersCountOutputTypeCountClinicDoctorsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.DoctorDetailsWhereInput
+}
+
 
 export type UsersSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -830,11 +994,13 @@ export type UsersSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   password?: boolean
   phonenumber?: boolean
   role?: boolean
+  isActive?: boolean
   createdAt?: boolean
   doctorDetails?: boolean | Prisma.Users$doctorDetailsArgs<ExtArgs>
   patientAppointments?: boolean | Prisma.Users$patientAppointmentsArgs<ExtArgs>
   doctorAppointments?: boolean | Prisma.Users$doctorAppointmentsArgs<ExtArgs>
   appointments?: boolean | Prisma.Users$appointmentsArgs<ExtArgs>
+  clinicDoctors?: boolean | Prisma.Users$clinicDoctorsArgs<ExtArgs>
   _count?: boolean | Prisma.UsersCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["users"]>
 
@@ -845,6 +1011,7 @@ export type UsersSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   password?: boolean
   phonenumber?: boolean
   role?: boolean
+  isActive?: boolean
   createdAt?: boolean
 }, ExtArgs["result"]["users"]>
 
@@ -855,6 +1022,7 @@ export type UsersSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   password?: boolean
   phonenumber?: boolean
   role?: boolean
+  isActive?: boolean
   createdAt?: boolean
 }, ExtArgs["result"]["users"]>
 
@@ -865,15 +1033,17 @@ export type UsersSelectScalar = {
   password?: boolean
   phonenumber?: boolean
   role?: boolean
+  isActive?: boolean
   createdAt?: boolean
 }
 
-export type UsersOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "email" | "password" | "phonenumber" | "role" | "createdAt", ExtArgs["result"]["users"]>
+export type UsersOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "email" | "password" | "phonenumber" | "role" | "isActive" | "createdAt", ExtArgs["result"]["users"]>
 export type UsersInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   doctorDetails?: boolean | Prisma.Users$doctorDetailsArgs<ExtArgs>
   patientAppointments?: boolean | Prisma.Users$patientAppointmentsArgs<ExtArgs>
   doctorAppointments?: boolean | Prisma.Users$doctorAppointmentsArgs<ExtArgs>
   appointments?: boolean | Prisma.Users$appointmentsArgs<ExtArgs>
+  clinicDoctors?: boolean | Prisma.Users$clinicDoctorsArgs<ExtArgs>
   _count?: boolean | Prisma.UsersCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UsersIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -886,6 +1056,10 @@ export type $UsersPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     patientAppointments: Prisma.$AppointmentPayload<ExtArgs>[]
     doctorAppointments: Prisma.$AppointmentPayload<ExtArgs>[]
     appointments: Prisma.$AppointmentPayload<ExtArgs>[]
+    /**
+     * The doctors of this clinic, for clinic accounts
+     */
+    clinicDoctors: Prisma.$DoctorDetailsPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
@@ -894,6 +1068,10 @@ export type $UsersPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     password: string
     phonenumber: string | null
     role: $Enums.Role
+    /**
+     * False once a superadmin has deactivated the account
+     */
+    isActive: boolean
     createdAt: Date
   }, ExtArgs["result"]["users"]>
   composites: {}
@@ -1293,6 +1471,7 @@ export interface Prisma__UsersClient<T, Null = never, ExtArgs extends runtime.Ty
   patientAppointments<T extends Prisma.Users$patientAppointmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Users$patientAppointmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AppointmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   doctorAppointments<T extends Prisma.Users$doctorAppointmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Users$doctorAppointmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AppointmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   appointments<T extends Prisma.Users$appointmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Users$appointmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AppointmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  clinicDoctors<T extends Prisma.Users$clinicDoctorsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Users$clinicDoctorsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DoctorDetailsPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1328,6 +1507,7 @@ export interface UsersFieldRefs {
   readonly password: Prisma.FieldRef<"Users", 'String'>
   readonly phonenumber: Prisma.FieldRef<"Users", 'String'>
   readonly role: Prisma.FieldRef<"Users", 'Role'>
+  readonly isActive: Prisma.FieldRef<"Users", 'Boolean'>
   readonly createdAt: Prisma.FieldRef<"Users", 'DateTime'>
 }
     
@@ -1805,6 +1985,30 @@ export type Users$appointmentsArgs<ExtArgs extends runtime.Types.Extensions.Inte
   take?: number
   skip?: number
   distinct?: Prisma.AppointmentScalarFieldEnum | Prisma.AppointmentScalarFieldEnum[]
+}
+
+/**
+ * Users.clinicDoctors
+ */
+export type Users$clinicDoctorsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the DoctorDetails
+   */
+  select?: Prisma.DoctorDetailsSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the DoctorDetails
+   */
+  omit?: Prisma.DoctorDetailsOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DoctorDetailsInclude<ExtArgs> | null
+  where?: Prisma.DoctorDetailsWhereInput
+  orderBy?: Prisma.DoctorDetailsOrderByWithRelationInput | Prisma.DoctorDetailsOrderByWithRelationInput[]
+  cursor?: Prisma.DoctorDetailsWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.DoctorDetailsScalarFieldEnum | Prisma.DoctorDetailsScalarFieldEnum[]
 }
 
 /**

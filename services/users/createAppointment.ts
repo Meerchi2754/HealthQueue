@@ -5,6 +5,7 @@ import {
   isUniqueConflict,
   SLOT_TAKEN,
 } from "@/utils/bookingError";
+import { activeDoctor } from "@/utils/activeDoctor";
 import { clinicToday, slotStart } from "@/utils/clinicTime";
 import { worksOn } from "@/utils/worksOn";
 
@@ -15,8 +16,8 @@ const MAX_UPCOMING = 3;
 
 /** Returns the doctor's fee if the slot can be booked. */
 async function checkSlot(doctorId: number, slotTime: string, date: string) {
-  const doctor = await prisma.doctorDetails.findUnique({
-    where: { doctorId },
+  const doctor = await prisma.doctorDetails.findFirst({
+    where: { doctorId, ...activeDoctor },
     select: {
       isAvailable: true,
       startTime: true,

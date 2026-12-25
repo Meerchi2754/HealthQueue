@@ -1,11 +1,15 @@
 import prisma from "@/lib/prisma";
 import { registerSchema } from "@/validation/registerFormSchema";
+import { blockBots } from "@/utils/blockBots";
 import { isUniqueConflict } from "@/utils/bookingError";
 import { getClinicUser } from "@/utils/getClinicUser";
 import bcrypt from "bcryptjs";
 import { NextResponse } from "next/server";
 
 export async function POST(req: Request) {
+  const blocked = await blockBots();
+  if (blocked) return blocked;
+
   try {
     const body = await req.json();
     const { role = "PATIENT" } = body;
@@ -54,6 +58,7 @@ export async function POST(req: Request) {
       initaliseDoctorDetails = await prisma.doctorDetails.create({
         data: {
           doctorId: response.id,
+          clinicId: (await getClinicUser())?.id,
         },
       });
       if (!initaliseDoctorDetails) {

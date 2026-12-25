@@ -4,7 +4,8 @@ import { createDoctorSchema } from "@/validation/doctorFormSchema";
 import { NextRequest, NextResponse } from "next/server";
 
 export async function POST(req: NextRequest) {
-  if (!(await getClinicUser())) {
+  const clinic = await getClinicUser();
+  if (!clinic) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
@@ -19,7 +20,7 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const doctor = await createDoctor(result.data);
+    const doctor = await createDoctor(result.data, clinic.id);
     return NextResponse.json({ data: doctor }, { status: 201 });
   } catch (error) {
     const { status, body } = doctorSaveError(error);

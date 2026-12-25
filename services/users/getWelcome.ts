@@ -1,4 +1,5 @@
 import prisma from "@/lib/prisma";
+import { activeDoctor } from "@/utils/activeDoctor";
 import { clinicToday, slotStart } from "@/utils/clinicTime";
 
 const HOUR = 60 * 60 * 1000;
@@ -37,6 +38,7 @@ export async function getWelcome(patientId: number) {
       where: {
         role: "DOCTOR",
         doctorDetails: {
+          ...activeDoctor,
           isAvailable: true,
           startTime: { not: null },
           endTime: { not: null },
