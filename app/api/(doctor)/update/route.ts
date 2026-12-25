@@ -5,7 +5,8 @@ import { NextRequest, NextResponse } from "next/server";
 
 //UPDATE DOCTOR DETAILS
 export async function PATCH(req: NextRequest) {
-  if (!(await getClinicUser())) {
+  const clinic = await getClinicUser();
+  if (!clinic) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
@@ -20,7 +21,7 @@ export async function PATCH(req: NextRequest) {
   }
 
   try {
-    const doctor = await updateDoctor(result.data);
+    const doctor = await updateDoctor(result.data, clinic.id);
     return NextResponse.json({ data: doctor }, { status: 200 });
   } catch (error) {
     const { status, body } = doctorSaveError(error);

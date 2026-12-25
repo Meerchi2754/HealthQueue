@@ -14,12 +14,15 @@ import { useEffect, useRef, useState } from "react";
 type DoctorFormProps = {
   /** The doctor to edit, or null to add a new one */
   doctor: Doctor | null;
+  /** Set when a superadmin adds a doctor to this clinic */
+  clinicId?: number;
   onClose: () => void;
   onSaved: (message: string) => void;
 };
 
 export default function DoctorForm({
   doctor,
+  clinicId,
   onClose,
   onSaved,
 }: DoctorFormProps) {
@@ -65,11 +68,15 @@ export default function DoctorForm({
       [...schedule.workingDays].sort().join() !==
         [...savedSchedule.workingDays].sort().join();
 
+    const createUrl = clinicId
+      ? "/api/superadmin/doctors"
+      : "/api/createDoctor";
+
     setSaving(true);
     setErrors({});
     setFormError("");
     try {
-      const res = await fetch(doctor ? "/api/update" : "/api/createDoctor", {
+      const res = await fetch(doctor ? "/api/update" : createUrl, {
         method: doctor ? "PATCH" : "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(
@@ -79,7 +86,12 @@ export default function DoctorForm({
                 ...(scheduleChanged ? schedule : {}),
                 doctorId: doctor.id,
               }
-            : { ...values, ...schedule, password: text("password") },
+            : {
+                ...values,
+                ...schedule,
+                password: text("password"),
+                clinicId,
+              },
         ),
       });
       const data = await res.json();

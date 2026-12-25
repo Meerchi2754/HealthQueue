@@ -1,9 +1,11 @@
 import prisma from "@/lib/prisma";
+import { activeDoctor } from "@/utils/activeDoctor";
 import { NextRequest, NextResponse } from "next/server";
 
 export async function GET(req: NextRequest) {
   const timeSlot = await prisma.doctorDetails.findMany({
     where: {
+      ...activeDoctor,
       isAvailable: true,
     },
     select: {

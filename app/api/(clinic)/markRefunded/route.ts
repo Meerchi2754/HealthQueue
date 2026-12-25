@@ -11,7 +11,8 @@ const refundSchema = z.object({
 });
 
 export async function POST(req: NextRequest) {
-  if (!(await getClinicUser())) {
+  const clinic = await getClinicUser();
+  if (!clinic) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
@@ -22,8 +23,8 @@ export async function POST(req: NextRequest) {
 
   try {
     const { id, extraPaymentId } = parsed.data;
-    if (extraPaymentId) await markExtraRefunded(id, extraPaymentId);
-    else await markRefunded(id);
+    if (extraPaymentId) await markExtraRefunded(clinic.id, id, extraPaymentId);
+    else await markRefunded(clinic.id, id);
     return NextResponse.json({ success: true }, { status: 200 });
   } catch (error) {
     return bookingErrorResponse(

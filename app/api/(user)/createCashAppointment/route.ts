@@ -1,11 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 import { cashAppointment } from "@/component/cashAppointment";
 import { findOwnHold, releaseHold } from "@/services/users/slotHold";
+import { blockBots } from "@/utils/blockBots";
 import { bookingErrorResponse } from "@/utils/bookingError";
 import { getUserWithRole } from "@/utils/getUserWithRole";
 import { bookingSchema } from "@/validation/bookingSchema";
 
 export async function POST(req: NextRequest) {
+  const blocked = await blockBots();
+  if (blocked) return blocked;
+
   const user = await getUserWithRole("PATIENT");
   if (!user) {
     return NextResponse.json(

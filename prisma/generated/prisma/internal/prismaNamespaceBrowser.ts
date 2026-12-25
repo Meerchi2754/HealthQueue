@@ -53,6 +53,7 @@ export const AnyNull = runtime.AnyNull
 export const ModelName = {
   Users: 'Users',
   DoctorDetails: 'DoctorDetails',
+  SuperAdmin: 'SuperAdmin',
   Appointment: 'Appointment',
   Payment: 'Payment',
   LoginAttempt: 'LoginAttempt'
@@ -81,6 +82,7 @@ export const UsersScalarFieldEnum = {
   password: 'password',
   phonenumber: 'phonenumber',
   role: 'role',
+  isActive: 'isActive',
   createdAt: 'createdAt'
 } as const
 
@@ -98,10 +100,22 @@ export const DoctorDetailsScalarFieldEnum = {
   endTime: 'endTime',
   isAvailable: 'isAvailable',
   workingDays: 'workingDays',
-  daysOff: 'daysOff'
+  daysOff: 'daysOff',
+  clinicId: 'clinicId'
 } as const
 
 export type DoctorDetailsScalarFieldEnum = (typeof DoctorDetailsScalarFieldEnum)[keyof typeof DoctorDetailsScalarFieldEnum]
+
+
+export const SuperAdminScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  email: 'email',
+  password: 'password',
+  createdAt: 'createdAt'
+} as const
+
+export type SuperAdminScalarFieldEnum = (typeof SuperAdminScalarFieldEnum)[keyof typeof SuperAdminScalarFieldEnum]
 
 
 export const AppointmentScalarFieldEnum = {

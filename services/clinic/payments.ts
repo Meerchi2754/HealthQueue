@@ -1,11 +1,12 @@
 import prisma from "@/lib/prisma";
 import { BookingError } from "@/utils/bookingError";
+import { ofClinic } from "@/utils/ofClinic";
 import { readPaymentIds, writePaymentIds } from "@/utils/paymentIds";
 
 /** Records that a cash booking was paid, with the fee from when it was booked. */
-export async function markCashPaid(id: number) {
-  const appointment = await prisma.appointment.findUnique({
-    where: { id },
+export async function markCashPaid(clinicId: number, id: number) {
+  const appointment = await prisma.appointment.findFirst({
+    where: { id, ...ofClinic(clinicId) },
     select: {
       paymentMethod: true,
       paymentStatus: true,
@@ -29,7 +30,7 @@ export async function markCashPaid(id: number) {
   }
 
   const { count } = await prisma.appointment.updateMany({
-    where: { id, status: { not: "REJECTED" } },
+    where: { id, status: { not: "REJECTED" }, ...ofClinic(clinicId) },
     data: { paymentStatus: "PAID", cashAmount },
   });
   if (count === 0) {
@@ -38,10 +39,11 @@ export async function markCashPaid(id: number) {
 }
 
 /** Records a refund the clinic has already made. It does not send any money. */
-export async function markRefunded(id: number) {
+export async function markRefunded(clinicId: number, id: number) {
   const { count } = await prisma.appointment.updateMany({
     where: {
       id,
+      ...ofClinic(clinicId),
       status: "REJECTED",
       paymentStatus: "PAID",
       refundedAt: null,
@@ -54,12 +56,16 @@ export async function markRefunded(id: number) {
 }
 
 /** Records the refund of a second payment for the same booking. */
-export async function markExtraRefunded(id: number, razorpayPaymentId: string) {
+export async function markExtraRefunded(
+  clinicId: number,
+  id: number,
+  razorpayPaymentId: string,
+) {
   await prisma.$transaction(async (tx) => {
     // Lock the row, because a payment report may be changing the same text
     await tx.$queryRaw`SELECT id FROM "Payment" WHERE "appointmentId" = ${id} FOR UPDATE`;
     const payment = await tx.payment.findUnique({
-      where: { appointmentId: id },
+      where: { appointmentId: id, appointment: ofClinic(clinicId) },
       select: { razorpayPaymentId: true },
     });
     const { main, extra } = readPaymentIds(payment?.razorpayPaymentId);

@@ -3,12 +3,13 @@ import { getAppointments } from "@/services/clinic/appointment"
 import { NextResponse } from "next/server";
 
 export async function GET() {
-  if (!(await getClinicUser())) {
+  const clinic = await getClinicUser();
+  if (!clinic) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
   try {
-    const getAllAppointment = await getAppointments();
+    const getAllAppointment = await getAppointments(clinic.id);
     if (!getAllAppointment) {
       return NextResponse.json(
         { message: "Failed to Fetch Appointment" },

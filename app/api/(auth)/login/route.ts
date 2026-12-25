@@ -5,6 +5,7 @@ import {
   LOCK_MINUTES,
   startLoginAttempt,
 } from "@/services/users/loginAttempts";
+import { blockBots } from "@/utils/blockBots";
 import { clientIp } from "@/utils/clientIp";
 import { loginSchema } from "@/validation/loginFormSchema";
 import bcrypt from "bcryptjs";
@@ -14,6 +15,9 @@ import { NextRequest, NextResponse } from "next/server";
 const unknownUserHash = bcrypt.hash("no such user", 10);
 
 export async function POST(req: NextRequest) {
+  const blocked = await blockBots();
+  if (blocked) return blocked;
+
   try {
     const body = await req.json().catch(() => null);
     const validationResult = loginSchema.safeParse(body);
@@ -49,6 +53,13 @@ export async function POST(req: NextRequest) {
       );
     }
     await clearLoginAttempts(email, ip);
+    // Only said after the right password, so strangers cannot find it out
+    if (!user.isActive) {
+      return NextResponse.json(
+        { error: "This account has been deactivated. Please contact support." },
+        { status: 403 },
+      );
+    }
 
     const token = createToken({
       id: user.id,

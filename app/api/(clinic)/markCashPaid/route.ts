@@ -7,7 +7,8 @@ import { z } from "zod";
 const paidSchema = z.object({ id: z.number().int().positive() });
 
 export async function POST(req: NextRequest) {
-  if (!(await getClinicUser())) {
+  const clinic = await getClinicUser();
+  if (!clinic) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
@@ -17,7 +18,7 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    await markCashPaid(parsed.data.id);
+    await markCashPaid(clinic.id, parsed.data.id);
     return NextResponse.json({ success: true }, { status: 200 });
   } catch (error) {
     return bookingErrorResponse(

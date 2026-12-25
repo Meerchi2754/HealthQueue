@@ -11,7 +11,8 @@ const statusSchema = z.object({
 });
 
 export async function POST(req: NextRequest) {
-  if (!(await getClinicUser())) {
+  const clinic = await getClinicUser();
+  if (!clinic) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
@@ -22,7 +23,7 @@ export async function POST(req: NextRequest) {
 
   try {
     //Update APPOINTMENT STATUS:
-    await updateStatus(parsed.data.id, parsed.data.status);
+    await updateStatus(clinic.id, parsed.data.id, parsed.data.status);
     return NextResponse.json({ success: true }, { status: 200 });
   } catch (error) {
     if (isUniqueConflict(error)) {

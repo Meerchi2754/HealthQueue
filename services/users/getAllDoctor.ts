@@ -1,8 +1,11 @@
 import prisma from "@/lib/prisma";
-export async function getAllDoctor() {
+
+/** The doctors of one clinic, with their details. */
+export async function getAllDoctor(clinicId: number) {
   const res = await prisma.users.findMany({
     where: {
       role: "DOCTOR",
+      doctorDetails: { clinicId },
     },
     orderBy: { name: "asc" },
     select: {

@@ -52,6 +52,11 @@ export type Users = Prisma.UsersModel
  */
 export type DoctorDetails = Prisma.DoctorDetailsModel
 /**
+ * Model SuperAdmin
+ * People who run the platform. Kept apart from Users, with their own login
+ */
+export type SuperAdmin = Prisma.SuperAdminModel
+/**
  * Model Appointment
  * 
  */

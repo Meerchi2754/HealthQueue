@@ -10,6 +10,7 @@
  */
 export type * from './models/Users'
 export type * from './models/DoctorDetails'
+export type * from './models/SuperAdmin'
 export type * from './models/Appointment'
 export type * from './models/Payment'
 export type * from './models/LoginAttempt'
